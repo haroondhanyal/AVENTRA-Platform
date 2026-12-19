@@ -53,10 +53,12 @@ Foundation and authentication endpoints now implemented:
 | `GET /api/v1/admin/users` | Search account status and assigned roles | Admin bearer token |
 | `PATCH /api/v1/admin/users/{id}/status` | Suspend/restore an account; suspension revokes its sessions | Admin bearer token |
 | `GET /api/v1/admin/support` | Read support queue | Admin bearer token |
+| `PATCH /api/v1/admin/support/{id}` | Update support case status and add a private staff note | Admin bearer token |
 | `GET /api/v1/admin/audit` | Read admin action history | Admin bearer token |
 | `GET /api/v1/admin/partner/summary` | Read counts for assigned country/region only | Scoped partner bearer token |
 | `GET /api/v1/admin/finance/summary` | Read recorded payment counts and successful totals by currency | Admin bearer token |
 | `GET /api/v1/admin/finance/payments` | Read payment activity without customer identity fields | Admin bearer token |
+| `GET /api/v1/admin/finance/export.csv` | Download a no-store CSV containing only recorded payment fields | Admin bearer token |
 
 All endpoints return JSON except logout, which returns `204 No Content`. Responses include an `X-Request-ID`; a valid UUID supplied by a caller is preserved, otherwise one is generated. HTTP and validation errors use the documented `error` envelope.
 

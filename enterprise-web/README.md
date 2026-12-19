@@ -1,6 +1,6 @@
-# AVENTRA Organizer Portal
+# AVENTRA Enterprise Portal
 
-Separate Next.js portal for organizers. It uses the central FastAPI API; browser sessions use HttpOnly cookies and organizer API calls are checked against the signed-in organizer's ownership.
+Separate Next.js portal for organizers, internal admin and regional partners. It uses the central FastAPI API; browser sessions use HttpOnly cookies and API role/scope checks are enforced by the backend.
 
 ## Run locally
 
@@ -15,12 +15,10 @@ npm run dev
 
 Open `http://localhost:3001`. If the API runs elsewhere, set `AVENTRA_API_URL` in `.env.local`.
 
-## Organizer workflows
+## Available workspaces
 
-- Organizer account registration and sign-in.
-- Overview of committees, submission states and membership requests.
-- Create/edit draft committee details and submit a listing for review.
-- Review applications for published committees and accept/reject pending requests.
-- Profile and verification status.
+- **Organizer:** `/workspace` — manage own drafts, committee requests and profile.
+- **Admin:** `/ops` — review committee listings; `/ops/users` to suspend/restore accounts; `/ops/support` to manage support case statuses and private staff notes; `/ops/finance` for read-only payment summaries and CSV export.
+- **Regional partner:** `/partner` — read counts for the country and region assigned to that account.
 
-Organizers can review dashboard activity, update contact details, manage committee drafts and review member requests. Committee setup stores contribution due day and collection cutoff separately from payout order. Unverified organizers can prepare and submit drafts, but customers only see published committees. Admin approval is Phase 6; live collection/payouts are Phase 7 provider work.
+Create an organizer account from `/signup`, then sign in at `/login`. Admin and partner roles can only be assigned to existing users from a local/development backend process; see [the backend setup guide](../backend/README.md). Committee setup stores contribution due day and collection cutoff separately from payout order. Customers only see published committees. Live collection/payouts, KYC, staff invitations and broad BI need approved providers and additional product scope.

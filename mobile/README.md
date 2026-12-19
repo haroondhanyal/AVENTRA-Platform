@@ -22,4 +22,6 @@ Press `a` for an Android emulator or `i` for an iOS simulator. Set `EXPO_PUBLIC_
 - Dashboard, searchable/filterable committee discovery, committee details/join, status-filtered memberships, payment/payout records, notifications, support and profile/language settings.
 - Network errors and empty/loading states in each data flow.
 
+The app's Expo Router scheme is `aventra://`; route links can open app screens when the app is installed. Push registration and delivery need an approved push provider and are not enabled yet.
+
 The app never marks a payment complete or collects money itself. Payment initiation/receipt uploads and push delivery need approved providers. Build versions are pinned to Expo SDK 58 and its supported React Native versions; see the [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/).

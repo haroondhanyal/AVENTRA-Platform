@@ -47,4 +47,22 @@ The command only works when `APP_ENV` is `local` or `development`, adds only mis
 
 This local foundation uses email/password authentication. Email verification, SMS OTP, MFA and a production session-delivery policy still require product/provider decisions. There is no mock payment success behavior.
 
+## Local role and data tools
+
+Staff roles can only be assigned from a local/development process to an existing account:
+
+```bash
+python -m app.assign_local_role staff@example.com admin
+python -m app.assign_local_role partner@example.com partner --country-code PK --region Sindh
+```
+
+Make a protected local JSON backup before changing development data. Restore requires an explicit confirmation flag:
+
+```bash
+python -m app.local_data_tools backup ./backups/aventra-local.json
+python -m app.local_data_tools restore ./backups/aventra-local.json --confirm
+```
+
+Both tools refuse to run when `APP_ENV` is not `local` or `development`. Backups contain personal data, so store them securely. This is a developer convenience, not a production backup or recovery service.
+
 The JSON file store is for local development and a single API process. It is not ready for production financial data: it does not provide safe multi-process coordination, fine-grained queries, automated backup, or recovery management.

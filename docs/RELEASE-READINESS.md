@@ -7,6 +7,9 @@
 - Mobile CI checks TypeScript and exports Android and iOS JavaScript bundles.
 - The local Android arm64 debug APK has been built successfully; the iOS native toolchain on the current workstation is blocked by its Xcode/CoreSimulator installation.
 - Local API liveness/readiness endpoints are available. Readiness verifies access to the configured JSON file.
+- Local JSON data has a schema-checked backup/restore CLI. Its backup files are protected with owner-only permissions on POSIX systems.
+
+Run a local backup from `backend/` with `python -m app.local_data_tools backup ./backups/aventra-local.json`. Restore with `python -m app.local_data_tools restore ./backups/aventra-local.json --confirm` only after saving a current backup.
 
 ## Required before staging or production
 

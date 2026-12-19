@@ -5,7 +5,7 @@ const allowed = (path: string[], method: string) => {
   const joined = path.join("/");
   if (method === "GET") return ["dashboard", "review-queue", "users", "support", "audit", "partner/summary", "finance/summary", "finance/payments"].includes(joined);
   if (method === "POST") return /^committees\/[^/]+\/decision$/.test(joined);
-  if (method === "PATCH") return /^users\/[^/]+\/status$/.test(joined);
+  if (method === "PATCH") return /^users\/[^/]+\/status$/.test(joined) || /^support\/[^/]+$/.test(joined);
   return false;
 };
 

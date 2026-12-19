@@ -215,7 +215,11 @@ def list_support_tickets(
 ) -> list[dict[str, Any]]:
     user_id = context[1]["id"]
     data = customer_data(store)
-    return [item for item in data["support_tickets"] if item["user_id"] == user_id]
+    return [
+        {key: value for key, value in item.items() if key != "internal_notes"}
+        for item in data["support_tickets"]
+        if item["user_id"] == user_id
+    ]
 
 
 @router.post("/support/tickets", status_code=status.HTTP_201_CREATED)

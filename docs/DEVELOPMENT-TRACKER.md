@@ -71,7 +71,8 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] Membership list can be filtered by request status; onboarding saves English/Urdu language preference
 - [x] Committee details explain due day, collection cutoff and payout order when present
 - [ ] OTP/email verification and recovery need approved identity/email providers
-- [ ] Push registration, deep links and notification preferences need a push provider and backend preferences
+- [x] Configure the `aventra://` deep-link scheme for Expo Router screens
+- [ ] Push registration and delivery need an approved push provider; delivery preferences are not yet persisted
 - [ ] Document/receipt upload and payment processing need approved storage/payment providers
 - [ ] Offline read cache and queued writes need defined conflict and security rules
 - [x] TypeScript check and Android/iOS JavaScript bundle export pass
@@ -91,7 +92,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] Member request status filters with applicant names and server-side owner checks
 - [x] Keep customer discovery limited to published committees; pending submissions remain private
 - [ ] Live collection reconciliation, payout processing and financial reporting belong to Phase 7 and require approved providers
-- [ ] Internal admin and regional/country partner portals belong to Phase 6
+- [x] Admin and regional partner MVP delivered under Phase 6
 - [ ] Staff management, document verification, communication threads and disputes need separate product/API scope
 - [x] Organizer portal lint and production build pass
 
@@ -100,6 +101,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] Admin-only dashboard, listing review queue and publish/request-changes/reject decisions
 - [x] Admin-only account listing and suspend/restore API with active session revocation
 - [x] Admin support queue read access and append-only administrative action records
+- [x] Support case status transitions and private staff notes; customer responses omit internal notes
 - [x] Region-scoped partner summary for assigned country/region with no customer payment details
 - [x] Role checks run in the central API; admin/partner roles can only be assigned through a local/development command
 - [x] Enterprise web admin review desk, financial activity summary and partner overview screens
@@ -109,6 +111,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 ## Phase 7 — Payment operations and reporting (read-only local MVP; money movement blocked)
 
 - [x] Admin read-only report for recorded payment counts and successful totals grouped by currency
+- [x] Admin CSV export for recorded transaction fields without customer identity or provider secrets
 - [x] Financial activity view labels recorded data and clearly reports provider integration as disabled
 - [ ] Approved provider onboarding, verified signed webhooks, idempotent payment intents and sandbox reconciliation
 - [ ] Ledger posting, refunds, payouts, settlement reconciliation and scoped financial exports
@@ -118,6 +121,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 
 - [x] CI workflow for backend lint, both website lint/builds, mobile TypeScript and Android/iOS bundle exports
 - [x] Release readiness checklist documents environment, security, backup, staging and store requirements
+- [x] Local JSON backup/restore CLI with schema checks, atomic writes, protected file permissions and explicit restore confirmation
 - [x] Android arm64 debug APK built successfully; web builds and mobile bundles verified locally
 - [ ] Compatible iOS native toolchain and signed Android/iOS release builds
 - [ ] Production database, hosting, secrets, monitoring, backup/restore and incident response

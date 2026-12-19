@@ -1,11 +1,13 @@
 """Local admin and country-partner operations for the Phase 6 MVP."""
 
+import csv
 import time
 import uuid
 from decimal import Decimal, InvalidOperation
+from io import StringIO
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from app.api.v1.routes.auth import get_authenticated_context
@@ -141,6 +143,39 @@ def admin_support(
     return store.read().get("support_tickets", [])
 
 
+class SupportUpdate(BaseModel):
+    status: Literal["open", "in_review", "resolved"]
+    internal_note: str | None = Field(default=None, max_length=2000)
+
+
+@router.patch("/support/{ticket_id}")
+def update_support_ticket(
+    ticket_id: str,
+    payload: SupportUpdate,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require(context[1], Permission.SUPPORT_MANAGE)
+
+    def update(data: dict[str, Any]) -> dict[str, Any]:
+        ticket = next((row for row in data.get("support_tickets", []) if row.get("id") == ticket_id), None)
+        if ticket is None:
+            raise HTTPException(status_code=404, detail="Support ticket was not found")
+        previous = ticket.get("status", "open")
+        ticket["status"] = payload.status
+        ticket["updated_at"] = int(time.time())
+        if payload.internal_note and payload.internal_note.strip():
+            ticket.setdefault("internal_notes", []).append({
+                "note": payload.internal_note.strip(),
+                "author_id": context[1]["id"],
+                "created_at": ticket["updated_at"],
+            })
+        audit(data, context[1], f"support.{previous}_to_{payload.status}", ticket_id)
+        return ticket
+
+    return store.update(update)
+
+
 @router.get("/audit")
 def admin_audit(
     context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
@@ -186,6 +221,26 @@ def finance_payments(
     require(context[1], Permission.PAYMENT_READ)
     return [{key: payment.get(key) for key in ("id", "reference", "currency", "amount", "status", "created_at")}
             for payment in store.read().get("payments", [])]
+
+
+@router.get("/finance/export.csv", response_class=Response)
+def finance_export(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> Response:
+    require(context[1], Permission.PAYMENT_READ)
+    output = StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(("record_id", "reference", "currency", "amount", "status", "created_at_utc_epoch"))
+    for payment in store.read().get("payments", []):
+        values = [payment.get(key, "") for key in ("id", "reference", "currency", "amount", "status", "created_at")]
+        safe_values = [f"'{value}" if isinstance(value, str) and value[:1] in {"=", "+", "-", "@", "\t", "\r"} else value for value in values]
+        writer.writerow(safe_values)
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=aventra-payment-records.csv", "Cache-Control": "no-store"},
+    )
 
 
 @router.get("/partner/summary")
