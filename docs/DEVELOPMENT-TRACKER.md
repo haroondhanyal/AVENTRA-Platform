@@ -59,7 +59,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] Local development seed populates published sample committees for discovery and join flow
 - [ ] Payment provider and payout workflow (Phase 7)
 
-## Phase 4 — Customer mobile (core implementation complete; native build verification pending)
+## Phase 4 — Customer mobile (core implementation complete; iOS toolchain blocked)
 
 - [x] Separate React Native/Expo Android and iOS app with file-based screen routes
 - [x] Registration/login, secure device token storage, refresh rotation and logout
@@ -75,7 +75,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [ ] Document/receipt upload and payment processing need approved storage/payment providers
 - [ ] Offline read cache and queued writes need defined conflict and security rules
 - [x] TypeScript check and Android/iOS JavaScript bundle export pass
-- [ ] Verify native Android debug build; SDK 37 installed, but local `assembleDebug` has not completed past a React Native Kotlin dependency compile
+- [x] Verify native Android arm64-v8a debug build with JDK 17; `assembleDebug` completed successfully and generated `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (75 MB)
 - [ ] Verify native iOS build; installed Xcode/CoreSimulator versions are incompatible in this environment
 
 ## Phase 5 — Organizer portal (core implementation complete; provider operations deferred)

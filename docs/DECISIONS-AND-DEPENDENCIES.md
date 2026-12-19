@@ -1,6 +1,19 @@
 # Decisions, Dependencies and Conflicts
 
-Phase 1 planning is complete. These product and operational decisions must be resolved before dependent features are implemented. The project owner can approve a minimal first release and defer later items.
+Phase 1 planning artifacts are ready. The baseline below is a recommendation for the project owner to review; it is not recorded as approved until the owner confirms it.
+
+## Proposed local MVP baseline
+
+| Topic | Proposed baseline | State |
+| --- | --- | --- |
+| Initial market | Pakistan, with PKR and English/Urdu profile preferences | Needs owner confirmation |
+| MVP journeys | Customer signup/profile, discover/details/join; organizer drafts and membership requests | Needs owner confirmation |
+| First account roles | Customer and organizer; admin review is a separate later phase | Implemented locally; role policy needs owner confirmation |
+| Local development | FastAPI with JSON file, no SQL service, one backend API for web and mobile | User requested local non-SQL development; implemented |
+| Payments and funds | No live collection, custody or payout until a compliant operating model and licensed provider are approved | Intentionally disabled |
+| Authentication | Email/password for local development; OTP, MFA and email delivery after provider/session policy approval | Local flow implemented; providers pending |
+| Enterprise screen inventory | Deliver the scoped organizer MVP first; the 253 indexed enterprise screens remain planned work across later phases | Needs owner confirmation |
+| Production hosting and operations | Keep local only until hosting, backup, recovery and monitoring targets are selected | Pending |
 
 ## Decisions required
 
