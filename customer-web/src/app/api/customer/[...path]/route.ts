@@ -5,6 +5,7 @@ const SAFE_GET_ROUTES = new Set([
   "committees",
   "me/memberships",
   "me/payments",
+  "me/payouts",
   "me/notifications",
   "me/support/tickets",
   "countries",

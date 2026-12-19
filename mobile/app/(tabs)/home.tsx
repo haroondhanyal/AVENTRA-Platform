@@ -1,0 +1,17 @@
+import { useCallback, useEffect, useState } from "react";
+import { Text, View } from "react-native";
+import { Link } from "expo-router";
+import { api } from "../../src/api";
+import { useAuth } from "../../src/auth";
+import { Card, commonStyles, Empty, ErrorText, Heading, Screen } from "../../src/components/ui";
+import { Application, Notification, Payment } from "../../src/types";
+import { theme } from "../../src/theme";
+
+export default function HomeScreen() {
+  const { user } = useAuth();
+  const [memberships, setMemberships] = useState<Application[]>([]); const [payments, setPayments] = useState<Payment[]>([]); const [alerts, setAlerts] = useState<Notification[]>([]);
+  const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
+  const load = useCallback(async () => { setLoading(true); setError(""); try { const [m, p, n] = await Promise.all([api<Application[]>("me/memberships"), api<Payment[]>("me/payments"), api<Notification[]>("me/notifications")]); setMemberships(m); setPayments(p); setAlerts(n); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not load your account."); } finally { setLoading(false); } }, []);
+  useEffect(() => { void load(); }, [load]);
+  return <Screen><View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between" }}><Text style={{ color: theme.navy, fontSize: 14, fontWeight: "800", letterSpacing: 2 }}>AVENTRA</Text><Text style={{ color: theme.muted, fontSize: 12 }}>{user?.city || "Your community"}</Text></View><Heading eyebrow="Your community" title={`Welcome${user?.display_name ? `, ${user.display_name.split(" ")[0]}` : " back"}.`} detail="A clear view of your committees and account activity." />{error ? <ErrorText>{error}</ErrorText> : null}<View style={{ flexDirection: "row", gap: 10 }}><Card style={{ flex: 1 }}><Text style={commonStyles.cardBody}>MY REQUESTS</Text><Text style={{ color: theme.navy, fontSize: 27, fontWeight: "700" }}>{memberships.length}</Text></Card><Card style={{ flex: 1 }}><Text style={commonStyles.cardBody}>PAYMENT RECORDS</Text><Text style={{ color: theme.navy, fontSize: 27, fontWeight: "700" }}>{payments.length}</Text></Card></View><Card><Text style={commonStyles.cardTitle}>Your next step</Text><Text style={commonStyles.cardBody}>Explore available committees and compare their terms before you request to join.</Text><Link href="/(tabs)/discover" style={{ color: theme.teal, fontSize: 13, fontWeight: "700", marginTop: 4 }}>Explore committees →</Link></Card><Heading eyebrow="Recent activity" title="Updates for you" />{alerts.slice(0, 3).map((item) => <Card key={item.id}><Text style={commonStyles.cardTitle}>{item.title}</Text><Text style={commonStyles.cardBody}>{item.message}</Text></Card>)}{!loading && !alerts.length ? <Empty title="You are all caught up" message="Verified account and committee updates will appear here." /> : null}<Card><Text style={commonStyles.cardTitle}>{memberships.length ? "My committee requests" : "No committee requests yet"}</Text><Text style={commonStyles.cardBody}>{memberships.slice(0, 2).map((item) => `${item.committee_name} · ${item.status}`).join("\n") || "Your requests and their current status will appear here."}</Text><Link href="/(tabs)/memberships" style={{ color: theme.teal, fontWeight: "700" }}>View my committees →</Link></Card><Text onPress={() => void load()} style={{ color: theme.teal, fontSize: 12, textAlign: "center" }}>{loading ? "Refreshing…" : "Refresh activity"}</Text></Screen>;
+}

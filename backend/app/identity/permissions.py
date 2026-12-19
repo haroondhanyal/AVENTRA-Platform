@@ -13,6 +13,11 @@ class Permission(StrEnum):
 
 ROLE_PERMISSIONS = {
     "customer": {Permission.USER_READ},
+    "organizer": {
+        Permission.USER_READ,
+        Permission.COMMITTEE_READ,
+        Permission.COMMITTEE_MANAGE,
+    },
 }
 
 

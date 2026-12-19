@@ -2,6 +2,12 @@
 
 This is the Phase 1 inventory baseline, not a claim that any screen is implemented. The separate [enterprise screen index](ENTERPRISE-SCREEN-INDEX.csv) lists all 253 named screens/reports in the supplied enterprise structure with a unique proposed route, module, API area, suggested owner and planned status. For each screen, exact fields/actions are finalized in its approved feature/API contract before implementation. Each approved screen gets its own page/screen file.
 
+## Phase 4–5 implementation map
+
+Implemented mobile routes are under `mobile/app/`: customer login/signup/recovery, profile onboarding, Home, Explore, committee detail/join, My circles, Activity (payments, payouts and notifications), Profile and Support. Payment/receipt/push delivery needs approved provider integrations.
+
+Implemented organizer routes are under `enterprise-web/src/app/`: sign-in/sign-up, workspace overview, committee list/create/edit, membership requests, and organizer profile/review state. Admin approval and payment/payout operations are later phases.
+
 | App | Screen / route idea | Purpose | Initial API dependency |
 | --- | --- | --- | --- |
 | Customer web | Home `/` | Explain product and trust model | Public config/content |

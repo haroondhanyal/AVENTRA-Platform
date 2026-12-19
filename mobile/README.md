@@ -1,3 +1,25 @@
-# Customer Mobile
+# Customer Mobile App
 
-Planned React Native and Expo app for Android and iOS. Mobile screens stay separate from web screens and use the central AVENTRA API. See [architecture](../docs/PROJECT-ARCHITECTURE.md) and [screen inventory](../docs/SCREEN-INVENTORY.md). No app implementation is included in Phase 1.
+Separate Android/iOS React Native app using Expo Router. Screens live in `app/`; shared API, session and UI code lives in `src/`.
+
+## Run locally
+
+Use Node.js 22.13 or newer. Start the central backend using [backend setup](../backend/README.md), then:
+
+```bash
+cd mobile
+npm install
+cp .env.example .env
+npm start
+```
+
+Press `a` for an Android emulator or `i` for an iOS simulator. Set `EXPO_PUBLIC_API_URL` in `.env` to the backend URL reachable from the emulator/device. Android emulator default is `http://10.0.2.2:8000`; an iOS simulator can use `http://localhost:8000`. A physical phone needs the computer's LAN address and both devices on the same network. Local/preview builds allow HTTP for a local development API; the production build profile disables cleartext traffic and should use HTTPS.
+
+## Included journeys
+
+- Registration, sign-in, secure token storage, session refresh and sign-out.
+- API-backed location onboarding and profile updates.
+- Dashboard, committee search/details/join, membership tracking, payment/payout records, notifications, support and account settings.
+- Network errors and empty/loading states in each data flow.
+
+The app never marks a payment complete or collects money itself. Payment initiation/receipt uploads and push delivery need approved providers. Build versions are pinned to Expo SDK 58 and its supported React Native versions; see the [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/).

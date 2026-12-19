@@ -29,6 +29,7 @@ def customer_data(store: JsonStore) -> dict[str, Any]:
     data.setdefault("support_tickets", [])
     data.setdefault("notifications", [])
     data.setdefault("payments", [])
+    data.setdefault("payouts", [])
     return data
 
 
@@ -162,6 +163,16 @@ def list_payments(
     user_id = context[1]["id"]
     data = customer_data(store)
     return [item for item in data["payments"] if item["user_id"] == user_id]
+
+
+@router.get("/me/payouts")
+def list_payouts(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> list[dict[str, Any]]:
+    user_id = context[1]["id"]
+    data = customer_data(store)
+    return [item for item in data["payouts"] if item["user_id"] == user_id]
 
 
 @router.get("/me/notifications")

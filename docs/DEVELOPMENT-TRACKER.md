@@ -57,6 +57,27 @@
 - [ ] Populate customer discovery through organizer portal (Phase 5) or approved seed data
 - [ ] Payment provider and payout workflow (Phase 7)
 
+## Phase 4 — Customer mobile (local implementation complete)
+
+- [x] Separate React Native/Expo Android and iOS app with file-based screen routes
+- [x] Registration/login, secure device token storage, refresh rotation and logout
+- [x] Profile onboarding loads countries and locations from central API
+- [x] Dashboard, committee discovery/details, membership status, account activity and support screens
+- [x] Payment/payout/notification screens read recorded information from the shared API
+- [x] Loading, empty and network error states; no payment success is fabricated
+- [ ] Push delivery, offline submission queue, payment-provider flow and receipt uploads require provider/security decisions
+- [ ] Simulator/store signing and release builds need local Apple/Android toolchains and developer accounts
+
+## Phase 5 — Organizer portal (local implementation complete)
+
+- [x] Separate responsive Next.js organizer workspace with authenticated HttpOnly-cookie session
+- [x] Organizer-only API role with owner-scoped committee read/edit and request decisions
+- [x] Create/update committee drafts and submit for review; customer discovery only shows published records
+- [x] View requests for owned committees and accept/decline pending requests when published
+- [x] Organizer verification and committee review states surfaced in the workspace
+- [ ] Admin committee approval/return workflow is Phase 6; submitted committees stay private until approved
+- [ ] Live contribution collection and payout controls are Phase 7 provider work
+
 ## Rough schedule
 
 For 8–9 full-time developers, plan roughly 2–3 weeks for planning, 4–6 months to a carefully scoped MVP, and 9–15 months for a broad prompt-aligned release. This is an early estimate, not a commitment. Provider onboarding, legal/country review, changing requirements and app-store review can extend it.

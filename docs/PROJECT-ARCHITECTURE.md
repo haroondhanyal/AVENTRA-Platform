@@ -12,7 +12,7 @@ Build a committee-management platform with customer apps and operational portals
 | Local persistence | Python built-in JSON module (`backend/data/aventra.json`) | Simple single-process development file |
 | Customer web | Next.js, React, TypeScript | Public website and customer journeys |
 | Mobile | React Native, Expo, TypeScript | Android and iOS customer journeys |
-| Enterprise web | Next.js, React, TypeScript | Organizer, internal admin and partner workspaces |
+| Enterprise web | Next.js, React, TypeScript | Organizer portal; internal admin and partner workspaces in later phases |
 | API docs | OpenAPI | Shared contract and typed client generation |
 
 Current backend package versions are pinned in `backend/requirements.txt`. The JSON store is intended only for local development with a single API process. It is not suitable for production financial data or multiple API processes. Redis, job queues, analytics warehouse and BI tooling are deferred until specific needs are validated.

@@ -1,0 +1,11 @@
+"use client";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { Application } from "@/lib/types";
+
+export default function ApplicationsPage() {
+  const [items, setItems] = useState<Application[]>([]); const [error, setError] = useState(""); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState("");
+  useEffect(() => { let active = true; api<Application[]>("applications").then((result) => { if (active) setItems(result); }).catch((reason) => { if (active) setError(reason.message); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, []);
+  async function decide(item: Application, status: "accepted" | "rejected") { setSaving(item.id); setError(""); try { const updated = await api<Application>(`applications/${item.id}`, { method: "PATCH", body: JSON.stringify({ status }) }); setItems((current) => current.map((row) => row.id === item.id ? updated : row)); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not update request."); } finally { setSaving(""); } }
+  return <><div className="page-head"><div><p className="eyebrow">MEMBERSHIP MANAGEMENT</p><h1>Member requests</h1><p>Review and respond to pending requests on your published committees.</p></div></div>{error ? <div className="alert" role="alert">{error}</div> : null}<section className="panel">{loading ? <div className="loading">Loading applications…</div> : items.length ? items.map((item) => <article className="application" key={item.id}><div><strong>{item.applicant_name || "AVENTRA member"}</strong><p>{item.committee_name} · <span className={`status status-${item.status}`}>{item.status}</span></p></div><p>{item.message || "No introduction message"}</p>{item.status === "pending" ? <div className="actions"><button className="button secondary" disabled={Boolean(saving)} onClick={() => void decide(item, "rejected")}>Decline</button><button className="button" disabled={Boolean(saving)} onClick={() => void decide(item, "accepted")}>{saving === item.id ? "Saving…" : "Accept"}</button></div> : <span className={`status status-${item.status}`}>{item.status}</span>}</article>) : <div className="empty"><strong>No member requests yet</strong><p>Requests appear here once a committee is published and a customer applies.</p></div>}</section></>;
+}

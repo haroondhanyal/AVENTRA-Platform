@@ -55,6 +55,7 @@ class JsonStore:
                 "support_tickets": [],
                 "notifications": [],
                 "payments": [],
+                "payouts": [],
             }
 
         try:
@@ -74,6 +75,7 @@ class JsonStore:
             "support_tickets",
             "notifications",
             "payments",
+            "payouts",
         )
         for key in list_fields:
             data.setdefault(key, [])

@@ -32,13 +32,23 @@ Foundation and authentication endpoints now implemented:
 | `POST /api/v1/committees/{id}/applications` | Request to join a published committee | Bearer access token |
 | `GET /api/v1/me/memberships` | List the signed-in customer's requests | Bearer access token |
 | `GET /api/v1/me/payments` | List recorded payments | Bearer access token |
+| `GET /api/v1/me/payouts` | List recorded payout information | Bearer access token |
 | `GET /api/v1/me/notifications` | List account notifications | Bearer access token |
 | `GET /api/v1/me/support/tickets` | List support requests | Bearer access token |
 | `POST /api/v1/support/tickets` | Create a support request | Bearer access token |
+| `POST /api/v1/auth/register-organizer` | Create an organizer account | Public; role limited to owned committee tools |
+| `GET /api/v1/organizer/me` | Read organizer workspace profile | Organizer bearer token |
+| `GET /api/v1/organizer/committees` | List only the signed-in organizer's committees | Organizer bearer token |
+| `POST /api/v1/organizer/committees` | Create a private committee draft | Organizer bearer token |
+| `PUT /api/v1/organizer/committees/{id}` | Update an owned draft or returned committee | Organizer bearer token |
+| `POST /api/v1/organizer/committees/{id}/submit` | Submit an owned draft for admin review | Organizer bearer token |
+| `GET /api/v1/organizer/applications` | List requests for owned committees | Organizer bearer token |
+| `GET /api/v1/organizer/committees/{id}/applications` | List requests for an owned committee | Organizer bearer token |
+| `PATCH /api/v1/organizer/applications/{id}` | Accept/reject a pending request on an owned published committee | Organizer bearer token |
 
 All endpoints return JSON except logout, which returns `204 No Content`. Responses include an `X-Request-ID`; a valid UUID supplied by a caller is preserved, otherwise one is generated. HTTP and validation errors use the documented `error` envelope.
 
-Accounts, profile data, committee applications, support requests, and recorded activity use the local JSON file. Registration uses email/password; email verification, OTP, MFA and account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
+Accounts, profiles, committee drafts/applications, support requests, and recorded activity use the local JSON file. Organizer-created committees start as drafts and enter `pending_review` on submission; the customer API only exposes `published` committees. Registration uses email/password; email verification, OTP, MFA and account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
 
 | Group | Example routes | Consumers |
 | --- | --- | --- |
@@ -46,7 +56,7 @@ Accounts, profile data, committee applications, support requests, and recorded a
 | Profile and locations | `GET/PATCH /auth/me`, `GET /countries`, `GET /locations?parent_id=...` | Customer web, mobile |
 | Committee discovery | `GET /committees`, `GET /committees/{id}` | Customer web, mobile |
 | Membership | `POST /committees/{id}/applications`, `GET /me/memberships` | Customer web, mobile |
-| Organizer | `POST /organizer/committees`, `GET /organizer/committees`, `GET /organizer/committees/{id}/members` | Enterprise web |
+| Organizer | `POST /organizer/committees`, `GET /organizer/committees`, `PUT /organizer/committees/{id}`, `POST /organizer/committees/{id}/submit`, `GET /organizer/applications`, `PATCH /organizer/applications/{id}` | Enterprise web |
 | Operations | `GET /admin/review-queue`, `POST /admin/committees/{id}/decision` | Admin portal |
 | Payments | `GET /me/payments`; payment-intent creation awaits provider approval | Customer apps |
 | Support | `POST /support/tickets`, `GET /me/support/tickets` | Customer apps, enterprise |

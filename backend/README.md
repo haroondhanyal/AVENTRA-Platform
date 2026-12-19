@@ -33,6 +33,8 @@ The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Live
 - Pinned backend dependencies and a lint-only GitHub Actions workflow.
 - Customer endpoints for country/location lists, published committee discovery, membership applications, payment records, notifications and support tickets.
 - Authenticated customer profile updates with server-side location validation.
+- Organizer registration and ownership-scoped committee draft, review submission and published-committee member request endpoints.
+- Customer payout information read endpoint; it reports API records and does not initiate transfers.
 
 This local foundation uses email/password authentication. Email verification, SMS OTP, MFA and a production session-delivery policy still require product/provider decisions. There is no mock payment success behavior.
 

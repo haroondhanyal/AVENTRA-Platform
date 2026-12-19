@@ -1,0 +1,3 @@
+export type User = { id: string; email: string; display_name: string | null; roles: string[]; organizer_verified: boolean };
+export type Committee = { id: string; name: string; description: string; location: string; contribution_amount: string; currency: string; frequency: string; duration: number; member_capacity: number; available_seats: number; start_date: string; organizer_name: string; organizer_verified: boolean; terms: string; status: string; updated_at: number };
+export type Application = { id: string; committee_id: string; committee_name: string; user_id: string; applicant_name?: string; status: string; message: string | null; created_at: number };

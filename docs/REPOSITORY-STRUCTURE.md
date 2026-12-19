@@ -1,6 +1,6 @@
 # Repository Structure
 
-This is the planned source tree for the full product. Phase 1 adds the planning and app boundary READMEs only; feature source folders are created when their implementation phase starts, avoiding empty placeholder folders.
+This tree reflects the implemented Phase 1–5 apps and the planned later-phase backend/enterprise domains.
 
 ```text
 aventra-platform/
@@ -24,13 +24,12 @@ aventra-platform/
 │   └── README.md
 ├── mobile/
 │   ├── app/ (Expo Router routes; one screen per file)
-│   ├── components/ features/ lib/ assets/ tests/
+│   ├── src/ (API, auth, shared UI, types, theme)
 │   └── README.md
 ├── enterprise-web/
-│   ├── app/ (organizer, internal, partner workspaces)
-│   ├── components/ (shared enterprise UI)
-│   ├── features/ (owned by domain/module)
-│   ├── lib/ (API client, permissions, helpers) tests/
+│   ├── src/app/ (organizer workspace and API routes)
+│   ├── src/components/ (organizer UI)
+│   ├── src/lib/ (API client and types)
 │   └── README.md
 ├── docs/ (architecture, contracts, screen inventories, standards)
 └── README.md

@@ -71,6 +71,7 @@ class UserResponse(BaseModel):
     province: str | None = None
     city: str | None = None
     preferred_language: str = "en"
+    organizer_verified: bool = False
 
 
 class AuthResponse(BaseModel):
@@ -97,6 +98,7 @@ def public_user(user: dict[str, Any]) -> UserResponse:
         province=user.get("province"),
         city=user.get("city"),
         preferred_language=user.get("preferred_language", "en"),
+        organizer_verified=user.get("organizer_verified", False),
     )
 
 
@@ -205,6 +207,39 @@ def register(
     if not store.update(add_user):
         raise HTTPException(status_code=409, detail="An account with this email already exists")
 
+    return auth_response(user, access_token, refresh_token)
+
+
+@router.post("/register-organizer", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
+def register_organizer(
+    payload: RegisterRequest,
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> AuthResponse:
+    """Create a local organizer account; all new committees still require review."""
+    now = int(time.time())
+    user = {
+        "id": str(uuid.uuid4()),
+        "email": payload.email,
+        "password_hash": hash_password(payload.password),
+        "display_name": payload.display_name.strip() if payload.display_name else None,
+        "status": "active",
+        "email_verified": False,
+        "terms_accepted": True,
+        "organizer_verified": False,
+        "roles": ["organizer"],
+        "created_at": now,
+    }
+    session, access_token, refresh_token = create_session(user)
+
+    def add_user(data: dict[str, Any]) -> bool:
+        if any(item["email"] == payload.email for item in data["users"]):
+            return False
+        data["users"].append(user)
+        data["sessions"].append(session)
+        return True
+
+    if not store.update(add_user):
+        raise HTTPException(status_code=409, detail="An account with this email already exists")
     return auth_response(user, access_token, refresh_token)
 
 
