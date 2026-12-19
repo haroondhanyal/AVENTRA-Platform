@@ -21,6 +21,14 @@ In VS Code, choose **Python: Select Interpreter** and select `backend/.venv`.
 
 The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Liveness is `GET /api/v1/health/live`; readiness is `GET /api/v1/health/ready`. The JSON store is created at `data/aventra.json` on its first write or readiness request.
 
+To add sample committees for trying customer discovery and join requests, run this in another backend terminal:
+
+```bash
+python -m app.seed_demo
+```
+
+The command only works when `APP_ENV` is `local` or `development`, adds only missing examples, and leaves existing records unchanged. Do not use demo records as real financial offers.
+
 ## Current foundation
 
 - Versioned API routing and OpenAPI generation.
@@ -35,6 +43,7 @@ The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Live
 - Authenticated customer profile updates with server-side location validation.
 - Organizer registration and ownership-scoped committee draft, review submission and published-committee member request endpoints.
 - Customer payout information read endpoint; it reports API records and does not initiate transfers.
+- Local-only idempotent demo seed for trying customer discovery, filters and join requests.
 
 This local foundation uses email/password authentication. Email verification, SMS OTP, MFA and a production session-delivery policy still require product/provider decisions. There is no mock payment success behavior.
 

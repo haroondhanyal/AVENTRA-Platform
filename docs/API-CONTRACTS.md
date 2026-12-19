@@ -50,7 +50,7 @@ Foundation and authentication endpoints now implemented:
 
 All endpoints return JSON except logout, which returns `204 No Content`. Responses include an `X-Request-ID`; a valid UUID supplied by a caller is preserved, otherwise one is generated. HTTP and validation errors use the documented `error` envelope.
 
-Accounts, profiles, committee drafts/applications, support requests, and recorded activity use the local JSON file. Organizer-created committees start as drafts and enter `pending_review` on submission; the customer API only exposes `published` committees. Registration uses email/password; email verification, OTP, MFA and account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
+Accounts, profiles, committee drafts/applications, support requests, and recorded activity use the local JSON file. Organizer-created committees start as drafts and enter `pending_review` on submission; the customer API only exposes `published` committees. `python -m app.seed_demo` adds clearly labeled sample published committees only when `APP_ENV` is `local` or `development`. Registration uses email/password; email verification, OTP, MFA and account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
 
 | Group | Example routes | Consumers |
 | --- | --- | --- |

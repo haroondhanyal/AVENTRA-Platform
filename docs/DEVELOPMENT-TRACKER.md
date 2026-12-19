@@ -2,6 +2,8 @@
 
 ## Phase 1 — Planning and foundation
 
+Planning artifacts are complete. Formal phase exit is still awaiting owner and business sign-off on the items below.
+
 - [x] Record architecture and proposed application boundaries
 - [x] Draft initial data model and API contract
 - [x] Index all 253 named enterprise screens/reports and initial customer web/mobile screen groups
@@ -54,7 +56,7 @@
 - [x] API persistence for customer applications and support requests in local JSON
 - [x] User-facing states explain email, payment and payout features that require pending integrations
 - [ ] Connect approved email provider for verification/recovery
-- [ ] Populate customer discovery through organizer portal (Phase 5) or approved seed data
+- [x] Local development seed populates published sample committees for discovery and join flow
 - [ ] Payment provider and payout workflow (Phase 7)
 
 ## Phase 4 — Customer mobile (core implementation complete; native build verification pending)
@@ -73,7 +75,7 @@
 - [ ] Document/receipt upload and payment processing need approved storage/payment providers
 - [ ] Offline read cache and queued writes need defined conflict and security rules
 - [x] TypeScript check and Android/iOS JavaScript bundle export pass
-- [ ] Verify native Android debug build; Android SDK 37 installation/build needs a compatible local SDK environment
+- [ ] Verify native Android debug build; SDK 37 installed, but local `assembleDebug` has not completed past a React Native Kotlin dependency compile
 - [ ] Verify native iOS build; installed Xcode/CoreSimulator versions are incompatible in this environment
 
 ## Phase 5 — Organizer portal (core implementation complete; provider operations deferred)
