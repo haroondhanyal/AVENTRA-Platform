@@ -188,6 +188,8 @@ def create_committee(
     committee = payload.model_dump() | {
         "id": str(uuid.uuid4()),
         "organizer_id": organizer["id"],
+        "country_code": organizer.get("country_code"),
+        "region": organizer.get("province"),
         "organizer_name": organizer.get("display_name") or "Organizer",
         "organizer_verified": organizer.get("organizer_verified", False),
         "available_seats": payload.member_capacity,

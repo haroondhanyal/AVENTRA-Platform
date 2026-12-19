@@ -1,0 +1,217 @@
+"""Local admin and country-partner operations for the Phase 6 MVP."""
+
+import time
+import uuid
+from decimal import Decimal, InvalidOperation
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from app.api.v1.routes.auth import get_authenticated_context
+from app.identity.permissions import Permission, role_has_permission
+from app.storage.json_store import JsonStore, get_store
+
+router = APIRouter()
+
+
+def require(user: dict[str, Any], permission: Permission) -> None:
+    if not role_has_permission(user.get("roles", []), permission):
+        raise HTTPException(status_code=403, detail="This account does not have access to this operation")
+
+
+def audit(data: dict[str, Any], actor: dict[str, Any], action: str, target: str) -> None:
+    data.setdefault("audit_events", []).append({
+        "id": str(uuid.uuid4()), "actor_id": actor["id"], "action": action,
+        "target_id": target, "created_at": int(time.time()),
+    })
+
+
+@router.get("/dashboard")
+def admin_dashboard(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, int]:
+    require(context[1], Permission.ADMIN_REVIEW)
+    data = store.read()
+    return {
+        "users": len(data.get("users", [])),
+        "active_users": sum(user.get("status") == "active" for user in data.get("users", [])),
+        "committees_pending_review": sum(item.get("status") == "pending_review" for item in data.get("committees", [])),
+        "open_support_tickets": sum(item.get("status") == "open" for item in data.get("support_tickets", [])),
+        "audit_events": len(data.get("audit_events", [])),
+    }
+
+
+@router.get("/review-queue")
+def review_queue(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> list[dict[str, Any]]:
+    require(context[1], Permission.ADMIN_REVIEW)
+    data = store.read()
+    users = {user["id"]: user for user in data.get("users", [])}
+    return [item | {"organizer_email": users.get(item.get("organizer_id"), {}).get("email", "")}
+            for item in data.get("committees", []) if item.get("status") == "pending_review"]
+
+
+class CommitteeDecision(BaseModel):
+    status: Literal["published", "changes_requested", "rejected"]
+    note: str = Field(default="", max_length=1000)
+
+
+@router.post("/committees/{committee_id}/decision")
+def committee_decision(
+    committee_id: str,
+    payload: CommitteeDecision,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require(context[1], Permission.ADMIN_REVIEW)
+
+    def decide(data: dict[str, Any]) -> dict[str, Any]:
+        item = next((row for row in data.get("committees", []) if row.get("id") == committee_id), None)
+        if item is None:
+            raise HTTPException(status_code=404, detail="Committee was not found")
+        if item.get("status") != "pending_review":
+            raise HTTPException(status_code=409, detail="Only listings waiting for review can receive a decision")
+        item["status"] = payload.status
+        item["review_note"] = payload.note.strip()
+        item["reviewed_at"] = int(time.time())
+        item["updated_at"] = item["reviewed_at"]
+        audit(data, context[1], f"committee.{payload.status}", committee_id)
+        return item
+
+    return store.update(decide)
+
+
+@router.get("/users")
+def admin_users(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+    query: str | None = Query(default=None, max_length=100),
+) -> list[dict[str, Any]]:
+    require(context[1], Permission.USER_MANAGE)
+    users = store.read().get("users", [])
+    if query:
+        normalized = query.casefold().strip()
+        users = [user for user in users if normalized in user.get("email", "").casefold()
+                 or normalized in (user.get("display_name") or "").casefold()]
+    return [{key: user.get(key) for key in ("id", "email", "display_name", "status", "roles", "country_code", "city", "created_at")}
+            for user in users]
+
+
+class AccountStatus(BaseModel):
+    status: Literal["active", "suspended"]
+
+
+@router.patch("/users/{user_id}/status")
+def update_user_status(
+    user_id: str,
+    payload: AccountStatus,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require(context[1], Permission.USER_MANAGE)
+    if user_id == context[1]["id"]:
+        raise HTTPException(status_code=409, detail="You cannot change your own account status")
+
+    def update(data: dict[str, Any]) -> dict[str, Any]:
+        user = next((row for row in data.get("users", []) if row.get("id") == user_id), None)
+        if user is None:
+            raise HTTPException(status_code=404, detail="Account was not found")
+        user["status"] = payload.status
+        if payload.status == "suspended":
+            now = int(time.time())
+            for session in data.get("sessions", []):
+                if session.get("user_id") == user_id:
+                    session["revoked_at"] = now
+        audit(data, context[1], f"user.{payload.status}", user_id)
+        return {"id": user_id, "status": user["status"]}
+
+    return store.update(update)
+
+
+@router.get("/support")
+def admin_support(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> list[dict[str, Any]]:
+    require(context[1], Permission.SUPPORT_MANAGE)
+    return store.read().get("support_tickets", [])
+
+
+@router.get("/audit")
+def admin_audit(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> list[dict[str, Any]]:
+    require(context[1], Permission.ADMIN_REVIEW)
+    return list(reversed(store.read().get("audit_events", [])))
+
+
+@router.get("/finance/summary")
+def finance_summary(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require(context[1], Permission.PAYMENT_READ)
+    payments = store.read().get("payments", [])
+    totals: dict[str, Decimal] = {}
+    for payment in payments:
+        if payment.get("status") != "successful":
+            continue
+        currency = payment.get("currency", "UNK")
+        try:
+            amount = Decimal(str(payment.get("amount", "0")))
+        except InvalidOperation:
+            continue
+        if amount.is_finite() and amount >= 0:
+            totals[currency] = totals.get(currency, Decimal(0)) + amount
+    return {
+        "record_count": len(payments),
+        "successful_count": sum(item.get("status") == "successful" for item in payments),
+        "pending_count": sum(item.get("status") == "pending" for item in payments),
+        "failed_count": sum(item.get("status") == "failed" for item in payments),
+        "successful_totals": {currency: format(amount, "f") for currency, amount in totals.items()},
+        "live_provider_enabled": False,
+    }
+
+
+@router.get("/finance/payments")
+def finance_payments(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> list[dict[str, Any]]:
+    require(context[1], Permission.PAYMENT_READ)
+    return [{key: payment.get(key) for key in ("id", "reference", "currency", "amount", "status", "created_at")}
+            for payment in store.read().get("payments", [])]
+
+
+@router.get("/partner/summary")
+def partner_summary(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require(context[1], Permission.PARTNER_REPORT_READ)
+    user = context[1]
+    country = user.get("partner_country_code")
+    region = user.get("partner_region")
+    if not country or not region:
+        raise HTTPException(status_code=403, detail="Partner account has no assigned country and region")
+    data = store.read()
+    committees = [item for item in data.get("committees", [])
+                  if item.get("country_code") == country and item.get("region") == region]
+    committee_ids = {item["id"] for item in committees}
+    users = [item for item in data.get("users", [])
+             if item.get("country_code") == country and item.get("province") == region]
+    return {
+        "country_code": country,
+        "region": region,
+        "users": len(users),
+        "committees": len(committees),
+        "published_committees": sum(item.get("status") == "published" for item in committees),
+        "pending_review": sum(item.get("status") == "pending_review" for item in committees),
+        "membership_requests": sum(item.get("committee_id") in committee_ids for item in data.get("applications", [])),
+        "financial_data_available": False,
+    }

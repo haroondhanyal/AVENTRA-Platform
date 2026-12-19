@@ -47,6 +47,16 @@ Foundation and authentication endpoints now implemented:
 | `GET /api/v1/organizer/applications` | List requests for owned committees | Organizer bearer token |
 | `GET /api/v1/organizer/committees/{id}/applications` | List requests for an owned committee | Organizer bearer token |
 | `PATCH /api/v1/organizer/applications/{id}` | Accept/reject a pending request on an owned published committee | Organizer bearer token |
+| `GET /api/v1/admin/dashboard` | Read operations totals | Admin bearer token |
+| `GET /api/v1/admin/review-queue` | List submitted committees awaiting decision | Admin bearer token |
+| `POST /api/v1/admin/committees/{id}/decision` | Publish, request changes or reject a pending committee; writes an audit event | Admin bearer token |
+| `GET /api/v1/admin/users` | Search account status and assigned roles | Admin bearer token |
+| `PATCH /api/v1/admin/users/{id}/status` | Suspend/restore an account; suspension revokes its sessions | Admin bearer token |
+| `GET /api/v1/admin/support` | Read support queue | Admin bearer token |
+| `GET /api/v1/admin/audit` | Read admin action history | Admin bearer token |
+| `GET /api/v1/admin/partner/summary` | Read counts for assigned country/region only | Scoped partner bearer token |
+| `GET /api/v1/admin/finance/summary` | Read recorded payment counts and successful totals by currency | Admin bearer token |
+| `GET /api/v1/admin/finance/payments` | Read payment activity without customer identity fields | Admin bearer token |
 
 All endpoints return JSON except logout, which returns `204 No Content`. Responses include an `X-Request-ID`; a valid UUID supplied by a caller is preserved, otherwise one is generated. HTTP and validation errors use the documented `error` envelope.
 
@@ -60,9 +70,9 @@ Accounts, profiles, committee drafts/applications, support requests, and recorde
 | Membership | `POST /committees/{id}/applications`, `GET /me/memberships` | Customer web, mobile |
 | Organizer | `POST /organizer/committees`, `GET /organizer/committees`, `PUT /organizer/committees/{id}`, `POST /organizer/committees/{id}/submit`, `GET /organizer/applications`, `PATCH /organizer/applications/{id}` | Enterprise web |
 | Operations | `GET /admin/review-queue`, `POST /admin/committees/{id}/decision` | Admin portal |
-| Payments | `GET /me/payments`; payment-intent creation awaits provider approval | Customer apps |
+| Payments and finance | `GET /me/payments`, `GET /admin/finance/summary`, `GET /admin/finance/payments`; live payment-intent creation awaits provider approval | Customer apps, admin portal |
 | Support | `POST /support/tickets`, `GET /me/support/tickets` | Customer apps, enterprise |
 
 ## Decisions before integration
 
-Confirm OTP/email provider, token and session policy, endpoint schemas, status transitions, pagination/filter names, upload strategy, country-specific fields, provider webhook verification, and which roles can invoke each operation. Never mark a payment successful from client input or a receipt upload.
+Staff roles are assigned with `python -m app.assign_local_role <email> admin` or `python -m app.assign_local_role <email> partner --country-code PK --region Punjab`; this command refuses to run outside local/development. Confirm OTP/email provider, token and session policy, endpoint schemas, status transitions, pagination/filter names, upload strategy, country-specific fields, provider webhook verification, and which roles can invoke each operation. Never mark a payment successful from client input or a receipt upload.

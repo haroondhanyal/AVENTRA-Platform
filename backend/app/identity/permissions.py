@@ -9,6 +9,8 @@ class Permission(StrEnum):
     PAYMENT_READ = "payments:read"
     PAYMENT_REVIEW = "payments:review"
     SUPPORT_MANAGE = "support:manage"
+    ADMIN_REVIEW = "admin:review"
+    PARTNER_REPORT_READ = "partner:reports:read"
 
 
 ROLE_PERMISSIONS = {
@@ -18,6 +20,17 @@ ROLE_PERMISSIONS = {
         Permission.COMMITTEE_READ,
         Permission.COMMITTEE_MANAGE,
     },
+    "admin": {
+        Permission.USER_READ,
+        Permission.USER_MANAGE,
+        Permission.COMMITTEE_READ,
+        Permission.COMMITTEE_MANAGE,
+        Permission.PAYMENT_READ,
+        Permission.PAYMENT_REVIEW,
+        Permission.SUPPORT_MANAGE,
+        Permission.ADMIN_REVIEW,
+    },
+    "partner": {Permission.USER_READ, Permission.PARTNER_REPORT_READ},
 }
 
 

@@ -13,7 +13,7 @@ AVENTRA helps people discover and manage community savings committees through co
 - **Separate apps:** customer web, Android/iOS mobile, and enterprise web portals.
 - **Initial stack:** FastAPI, Python's built-in JSON storage, Next.js, TypeScript, React Native and Expo.
 - **Development approach:** modular, small releases, clear ownership and junior-friendly code.
-- **Current stage:** Phases 4–5 are in progress. Mobile core journeys and the organizer portal baseline use the shared API; substantial product workflows remain.
+- **Current stage:** Local implementation and release preparation cover core work across Phases 1–8; each phase's remaining approvals and release gates are tracked separately.
 
 ## Repository map
 
@@ -21,7 +21,7 @@ AVENTRA helps people discover and manage community savings committees through co
 backend/          Central API and local JSON development storage
 customer-web/     Customer website (Next.js, separate from mobile screens)
 mobile/           Android and iOS customer app (React Native/Expo)
-enterprise-web/   Organizer portal (admin/partner/reporting later phases)
+enterprise-web/   Organizer, admin, regional partner and read-only finance workspaces
 docs/             Architecture, API, screens and team guides
 ```
 
@@ -46,6 +46,6 @@ Payment, custody, payout, KYC and country-specific operations require approved p
 
 ## Status
 
-Phases 1–5 have local MVP implementations: planning, backend, customer web, API-backed Android/iOS mobile journeys and the organizer workspace. Android/iOS JavaScript bundles and both web production builds pass. Native installable mobile builds still need compatible local toolchains; provider-based verification, payment, push and receipt workflows remain outside this MVP. Admin and partner portals are Phase 6.
+Phases 1–5 have local MVP implementations: planning, backend, customer web, API-backed Android/iOS mobile journeys and the organizer workspace. Phase 6 now includes local admin review and region-scoped partner screens; Phase 7 includes read-only reporting for already recorded payment data; Phase 8 includes CI and release-readiness documentation. Android arm64 debug build and both web production builds pass. Provider-based money movement, production infrastructure, compatible native iOS release tooling and formal approvals remain release gates. See [the development tracker](docs/DEVELOPMENT-TRACKER.md) and [release checklist](docs/RELEASE-READINESS.md).
 
 Start with [project scope](docs/PROJECT-SCOPE.md), [decisions and dependencies](docs/DECISIONS-AND-DEPENDENCIES.md), [repository structure](docs/REPOSITORY-STRUCTURE.md), and the [enterprise screen index](docs/ENTERPRISE-SCREEN-INDEX.csv).

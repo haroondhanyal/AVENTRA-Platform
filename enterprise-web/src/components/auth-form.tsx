@@ -11,9 +11,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     event.preventDefault(); setPending(true); setError("");
     try {
       const response = await fetch(`/api/session/${isSignup ? "register-organizer" : "login"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, ...(isSignup ? { display_name: name, terms_accepted: terms } : {}) }) });
-      const result = await response.json() as { error?: { message?: string }; detail?: string };
+      const result = await response.json() as { error?: { message?: string }; detail?: string; user?: { roles?: string[] } };
       if (!response.ok) throw new Error(result.detail ?? result.error?.message ?? "Could not sign in.");
-      router.push("/workspace"); router.refresh();
+      const roles = result.user?.roles ?? [];
+      router.push(roles.includes("admin") ? "/ops" : roles.includes("partner") ? "/partner" : "/workspace"); router.refresh();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not connect to AVENTRA API."); }
     finally { setPending(false); }
   }

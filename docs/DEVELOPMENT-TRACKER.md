@@ -95,6 +95,35 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [ ] Staff management, document verification, communication threads and disputes need separate product/API scope
 - [x] Organizer portal lint and production build pass
 
+## Phase 6 — Admin and regional partner MVP (local implementation complete; broader operations pending)
+
+- [x] Admin-only dashboard, listing review queue and publish/request-changes/reject decisions
+- [x] Admin-only account listing and suspend/restore API with active session revocation
+- [x] Admin support queue read access and append-only administrative action records
+- [x] Region-scoped partner summary for assigned country/region with no customer payment details
+- [x] Role checks run in the central API; admin/partner roles can only be assigned through a local/development command
+- [x] Enterprise web admin review desk, financial activity summary and partner overview screens
+- [ ] Staff invitations, granular policy editor, KYC/document review, disputes and complete 253-screen enterprise inventory
+- [ ] Production identity verification, audit retention and security review
+
+## Phase 7 — Payment operations and reporting (read-only local MVP; money movement blocked)
+
+- [x] Admin read-only report for recorded payment counts and successful totals grouped by currency
+- [x] Financial activity view labels recorded data and clearly reports provider integration as disabled
+- [ ] Approved provider onboarding, verified signed webhooks, idempotent payment intents and sandbox reconciliation
+- [ ] Ledger posting, refunds, payouts, settlement reconciliation and scoped financial exports
+- [ ] Business/legal approval of custody, settlement, fees and customer disclosures
+
+## Phase 8 — Integration and release readiness (local CI/checklist complete; external release blocked)
+
+- [x] CI workflow for backend lint, both website lint/builds, mobile TypeScript and Android/iOS bundle exports
+- [x] Release readiness checklist documents environment, security, backup, staging and store requirements
+- [x] Android arm64 debug APK built successfully; web builds and mobile bundles verified locally
+- [ ] Compatible iOS native toolchain and signed Android/iOS release builds
+- [ ] Production database, hosting, secrets, monitoring, backup/restore and incident response
+- [ ] End-to-end staging verification, security/accessibility review and formal release approval
+- [ ] No deployment or app-store submission has been performed
+
 ## Rough schedule
 
 For 8–9 full-time developers, plan roughly 2–3 weeks for planning, 4–6 months to a carefully scoped MVP, and 9–15 months for a broad prompt-aligned release. This is an early estimate, not a commitment. Provider onboarding, legal/country review, changing requirements and app-store review can extend it.
