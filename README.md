@@ -13,7 +13,7 @@ AVENTRA helps people discover and manage community savings committees through co
 - **Separate apps:** customer web, Android/iOS mobile, and enterprise web portals.
 - **Initial stack:** FastAPI, Python's built-in JSON storage, Next.js, TypeScript, React Native and Expo.
 - **Development approach:** modular, small releases, clear ownership and junior-friendly code.
-- **Current stage:** Phases 4–5 — customer mobile and organizer portal are implemented against the shared API.
+- **Current stage:** Phases 4–5 are in progress. Mobile core journeys and the organizer portal baseline use the shared API; substantial product workflows remain.
 
 ## Repository map
 
@@ -46,6 +46,6 @@ Payment, custody, payout, KYC and country-specific operations require approved p
 
 ## Status
 
-Phases 1–5 have local implementations: backend foundation, customer web, Android/iOS customer app, and organizer portal. Admin approval, payment collection, actual payout processing, email delivery and push notifications remain dependent on later-phase work and approved providers.
+Phases 1–3 have a local planning, backend and customer web baseline. Phases 4–5 are partial: the mobile app and organizer workspace provide core API-backed journeys, while additional mobile, organizer, admin, partner and reporting workflows remain. Native mobile builds have not been verified on this machine. Approval, payment, email and push integrations also need provider and operational decisions.
 
 Start with [project scope](docs/PROJECT-SCOPE.md), [decisions and dependencies](docs/DECISIONS-AND-DEPENDENCIES.md), [repository structure](docs/REPOSITORY-STRUCTURE.md), and the [enterprise screen index](docs/ENTERPRISE-SCREEN-INDEX.csv).

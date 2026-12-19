@@ -57,7 +57,7 @@
 - [ ] Populate customer discovery through organizer portal (Phase 5) or approved seed data
 - [ ] Payment provider and payout workflow (Phase 7)
 
-## Phase 4 — Customer mobile (local implementation complete)
+## Phase 4 — Customer mobile (core journeys implemented; phase incomplete)
 
 - [x] Separate React Native/Expo Android and iOS app with file-based screen routes
 - [x] Registration/login, secure device token storage, refresh rotation and logout
@@ -65,18 +65,29 @@
 - [x] Dashboard, committee discovery/details, membership status, account activity and support screens
 - [x] Payment/payout/notification screens read recorded information from the shared API
 - [x] Loading, empty and network error states; no payment success is fabricated
-- [ ] Push delivery, offline submission queue, payment-provider flow and receipt uploads require provider/security decisions
-- [ ] Simulator/store signing and release builds need local Apple/Android toolchains and developer accounts
+- [ ] Add the remaining dedicated mobile journeys from the mobile product scope: verification/OTP, committee lifecycle details and tracker, document/receipt flows, support conversation/dispute, devices/privacy/security and preferences
+- [ ] Add mobile search/filter and saved committee support where the backend contract permits it
+- [ ] Add push registration/deep links and notification preferences after provider setup
+- [ ] Add safe offline read/cache and retry behavior; no blind queued financial actions
+- [ ] Add upload/payment provider integrations after security and provider approval
+- [x] TypeScript check and Android/iOS JavaScript bundle export pass
+- [ ] Verify native Android debug build; local Gradle SDK 37 platform install did not finish in this environment
+- [ ] Verify native iOS build; installed Xcode/CoreSimulator versions are incompatible in this environment
 
-## Phase 5 — Organizer portal (local implementation complete)
+## Phase 5 — Enterprise portals (organizer baseline implemented; phase incomplete)
 
 - [x] Separate responsive Next.js organizer workspace with authenticated HttpOnly-cookie session
 - [x] Organizer-only API role with owner-scoped committee read/edit and request decisions
 - [x] Create/update committee drafts and submit for review; customer discovery only shows published records
 - [x] View requests for owned committees and accept/decline pending requests when published
 - [x] Organizer verification and committee review states surfaced in the workspace
-- [ ] Admin committee approval/return workflow is Phase 6; submitted committees stay private until approved
-- [ ] Live contribution collection and payout controls are Phase 7 provider work
+- [ ] Complete organizer dashboard, profile/security, staff, committee lifecycle/history and detailed configuration workflows
+- [ ] Add member allocation, member status/history, communication and replacement requests
+- [ ] Add collection tracking, reconciliation exceptions and authorized organizer reports
+- [ ] Add payout eligibility, requests, status/history and failed-payout handling after provider-backed workflows exist
+- [ ] Build the internal admin and regional/country partner portals, role-scoped workflows and enterprise BI/reporting listed in Master Prompt 04
+- [ ] Keep all committee approval and operational permissions enforced by the backend
+- [x] Organizer portal lint and production build pass
 
 ## Rough schedule
 
