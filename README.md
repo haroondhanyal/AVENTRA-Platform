@@ -44,4 +44,6 @@ Payment, custody, payout, KYC and country-specific operations require approved p
 
 ## Status
 
-This repository currently contains Phase 1 planning documents. Application code will be added in later phases after the foundations and API contracts are reviewed.
+This repository currently contains the completed Phase 1 planning baseline. Application code will be added in later phases after the MVP decisions and API contracts are reviewed.
+
+Start with [project scope](docs/PROJECT-SCOPE.md), [decisions and dependencies](docs/DECISIONS-AND-DEPENDENCIES.md), [repository structure](docs/REPOSITORY-STRUCTURE.md), and the [enterprise screen index](docs/ENTERPRISE-SCREEN-INDEX.csv).

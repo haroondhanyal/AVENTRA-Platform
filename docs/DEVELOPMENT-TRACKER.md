@@ -4,10 +4,15 @@
 
 - [x] Record architecture and proposed application boundaries
 - [x] Draft initial database model and API contract
-- [x] Create starter screen inventory and coding standards
+- [x] Index all 253 named enterprise screens/reports and initial customer web/mobile screen groups
+- [x] Create coding, ownership, integration and QA guides
+- [x] Record requirements dependencies, conflicts and decisions to resolve
+- [x] Document proposed full repository structure and app boundaries
 - [x] Document team ownership and integration approach
-- [ ] Confirm MVP scope, countries, financial operating model and external providers
-- [ ] Review these documents with product and engineering owners
+- [ ] Product owner approval: MVP scope, initial country and release priorities
+- [ ] Business/legal approval: custody/settlement model and customer disclosures
+- [ ] Engineering decision: identity/KYC/payment providers, hosting and operational targets
+- [ ] Assign actual developers to the proposed ownership slots
 
 ## Eight delivery phases
 
