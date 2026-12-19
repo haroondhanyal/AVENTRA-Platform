@@ -19,7 +19,7 @@ Press `a` for an Android emulator or `i` for an iOS simulator. Set `EXPO_PUBLIC_
 
 - Registration, sign-in, secure token storage, session refresh and sign-out.
 - API-backed location onboarding and profile updates.
-- Dashboard, committee search/details/join, membership tracking, payment/payout records, notifications, support and account settings.
+- Dashboard, searchable/filterable committee discovery, committee details/join, status-filtered memberships, payment/payout records, notifications, support and profile/language settings.
 - Network errors and empty/loading states in each data flow.
 
 The app never marks a payment complete or collects money itself. Payment initiation/receipt uploads and push delivery need approved providers. Build versions are pinned to Expo SDK 58 and its supported React Native versions; see the [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/).

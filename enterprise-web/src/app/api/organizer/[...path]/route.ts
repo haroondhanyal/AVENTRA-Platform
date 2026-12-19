@@ -3,10 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 const API_URL = process.env.AVENTRA_API_URL ?? "http://127.0.0.1:8000";
 function allowed(path: string[], method: string) {
   const joined = path.join("/");
-  if (method === "GET") return ["me", "committees", "applications"].includes(joined) || /^committees\/[^/]+\/applications$/.test(joined);
+  if (method === "GET") return ["me", "dashboard", "committees", "applications"].includes(joined) || /^committees\/[^/]+\/applications$/.test(joined);
   if (method === "POST") return joined === "committees" || /^committees\/[^/]+\/submit$/.test(joined);
   if (method === "PUT") return /^committees\/[^/]+$/.test(joined);
-  return method === "PATCH" && /^applications\/[^/]+$/.test(joined);
+  return method === "PATCH" && (joined === "me" || /^applications\/[^/]+$/.test(joined));
 }
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params; const method = request.method;

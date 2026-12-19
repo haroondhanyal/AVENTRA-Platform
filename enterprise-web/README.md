@@ -23,4 +23,4 @@ Open `http://localhost:3001`. If the API runs elsewhere, set `AVENTRA_API_URL` i
 - Review applications for published committees and accept/reject pending requests.
 - Profile and verification status.
 
-Unverified organizers can prepare and submit committee drafts, but the customer app only displays published committees. Live collection/payouts and committee approval require later provider and admin phases.
+Organizers can review dashboard activity, update contact details, manage committee drafts and review member requests. Committee setup stores contribution due day and collection cutoff separately from payout order. Unverified organizers can prepare and submit drafts, but customers only see published committees. Admin approval is Phase 6; live collection/payouts are Phase 7 provider work.

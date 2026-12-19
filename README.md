@@ -46,6 +46,6 @@ Payment, custody, payout, KYC and country-specific operations require approved p
 
 ## Status
 
-Phases 1–3 have a local planning, backend and customer web baseline. Phases 4–5 are partial: the mobile app and organizer workspace provide core API-backed journeys, while additional mobile, organizer, admin, partner and reporting workflows remain. Native mobile builds have not been verified on this machine. Approval, payment, email and push integrations also need provider and operational decisions.
+Phases 1–5 have local MVP implementations: planning, backend, customer web, API-backed Android/iOS mobile journeys and the organizer workspace. Android/iOS JavaScript bundles and both web production builds pass. Native installable mobile builds still need compatible local toolchains; provider-based verification, payment, push and receipt workflows remain outside this MVP. Admin and partner portals are Phase 6.
 
 Start with [project scope](docs/PROJECT-SCOPE.md), [decisions and dependencies](docs/DECISIONS-AND-DEPENDENCIES.md), [repository structure](docs/REPOSITORY-STRUCTURE.md), and the [enterprise screen index](docs/ENTERPRISE-SCREEN-INDEX.csv).

@@ -1,5 +1,6 @@
 import time
 import uuid
+from decimal import Decimal, InvalidOperation
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -39,6 +40,11 @@ def list_committees(
     query: str | None = Query(default=None, max_length=100),
     location: str | None = Query(default=None, max_length=100),
     frequency: str | None = Query(default=None, max_length=40),
+    min_amount: Annotated[Decimal | None, Query(ge=0)] = None,
+    max_amount: Annotated[Decimal | None, Query(ge=0)] = None,
+    min_duration: int | None = Query(default=None, ge=1, le=60),
+    max_duration: int | None = Query(default=None, ge=1, le=60),
+    available_only: bool = Query(default=False),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=12, ge=1, le=50),
 ) -> dict[str, Any]:
@@ -61,6 +67,23 @@ def list_committees(
         ]
     if frequency:
         committees = [item for item in committees if item.get("frequency") == frequency]
+    if min_amount is not None or max_amount is not None:
+        def amount_matches(item: dict[str, Any]) -> bool:
+            try:
+                amount = Decimal(str(item.get("contribution_amount", "0")))
+            except InvalidOperation:
+                return False
+            return (min_amount is None or amount >= min_amount) and (
+                max_amount is None or amount <= max_amount
+            )
+
+        committees = [item for item in committees if amount_matches(item)]
+    if min_duration is not None:
+        committees = [item for item in committees if item.get("duration", 0) >= min_duration]
+    if max_duration is not None:
+        committees = [item for item in committees if item.get("duration", 0) <= max_duration]
+    if available_only:
+        committees = [item for item in committees if item.get("available_seats", 0) > 0]
 
     total = len(committees)
     start = (page - 1) * page_size

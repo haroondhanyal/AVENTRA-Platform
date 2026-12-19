@@ -27,7 +27,7 @@ Foundation and authentication endpoints now implemented:
 | `PATCH /api/v1/auth/me` | Update name, country, province, city and preferred language | Bearer access token |
 | `GET /api/v1/countries` | List supported countries | Public |
 | `GET /api/v1/locations?parent_id=PK` | List regions/cities for a country or region | Public |
-| `GET /api/v1/committees` | Search published committees | Public |
+| `GET /api/v1/committees` | Search and filter published committees by location, frequency, contribution amount, duration and availability | Public |
 | `GET /api/v1/committees/{id}` | Read published committee details | Public |
 | `POST /api/v1/committees/{id}/applications` | Request to join a published committee | Bearer access token |
 | `GET /api/v1/me/memberships` | List the signed-in customer's requests | Bearer access token |
@@ -38,8 +38,10 @@ Foundation and authentication endpoints now implemented:
 | `POST /api/v1/support/tickets` | Create a support request | Bearer access token |
 | `POST /api/v1/auth/register-organizer` | Create an organizer account | Public; role limited to owned committee tools |
 | `GET /api/v1/organizer/me` | Read organizer workspace profile | Organizer bearer token |
+| `PATCH /api/v1/organizer/me` | Update organizer contact and organization details | Organizer bearer token |
+| `GET /api/v1/organizer/dashboard` | Read owner-scoped committee, member and request totals with recent activity | Organizer bearer token |
 | `GET /api/v1/organizer/committees` | List only the signed-in organizer's committees | Organizer bearer token |
-| `POST /api/v1/organizer/committees` | Create a private committee draft | Organizer bearer token |
+| `POST /api/v1/organizer/committees` | Create a private committee draft with separate contribution due/cutoff days and payout order | Organizer bearer token |
 | `PUT /api/v1/organizer/committees/{id}` | Update an owned draft or returned committee | Organizer bearer token |
 | `POST /api/v1/organizer/committees/{id}/submit` | Submit an owned draft for admin review | Organizer bearer token |
 | `GET /api/v1/organizer/applications` | List requests for owned committees | Organizer bearer token |

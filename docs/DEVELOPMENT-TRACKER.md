@@ -57,7 +57,7 @@
 - [ ] Populate customer discovery through organizer portal (Phase 5) or approved seed data
 - [ ] Payment provider and payout workflow (Phase 7)
 
-## Phase 4 — Customer mobile (core journeys implemented; phase incomplete)
+## Phase 4 — Customer mobile (core implementation complete; native build verification pending)
 
 - [x] Separate React Native/Expo Android and iOS app with file-based screen routes
 - [x] Registration/login, secure device token storage, refresh rotation and logout
@@ -65,28 +65,32 @@
 - [x] Dashboard, committee discovery/details, membership status, account activity and support screens
 - [x] Payment/payout/notification screens read recorded information from the shared API
 - [x] Loading, empty and network error states; no payment success is fabricated
-- [ ] Add the remaining dedicated mobile journeys from the mobile product scope: verification/OTP, committee lifecycle details and tracker, document/receipt flows, support conversation/dispute, devices/privacy/security and preferences
-- [ ] Add mobile search/filter and saved committee support where the backend contract permits it
-- [ ] Add push registration/deep links and notification preferences after provider setup
-- [ ] Add safe offline read/cache and retry behavior; no blind queued financial actions
-- [ ] Add upload/payment provider integrations after security and provider approval
+- [x] Discovery filters published committees by keyword, location, contribution amount, frequency, duration and availability through the API
+- [x] Membership list can be filtered by request status; onboarding saves English/Urdu language preference
+- [x] Committee details explain due day, collection cutoff and payout order when present
+- [ ] OTP/email verification and recovery need approved identity/email providers
+- [ ] Push registration, deep links and notification preferences need a push provider and backend preferences
+- [ ] Document/receipt upload and payment processing need approved storage/payment providers
+- [ ] Offline read cache and queued writes need defined conflict and security rules
 - [x] TypeScript check and Android/iOS JavaScript bundle export pass
-- [ ] Verify native Android debug build; local Gradle SDK 37 platform install did not finish in this environment
+- [ ] Verify native Android debug build; Android SDK 37 installation/build needs a compatible local SDK environment
 - [ ] Verify native iOS build; installed Xcode/CoreSimulator versions are incompatible in this environment
 
-## Phase 5 — Enterprise portals (organizer baseline implemented; phase incomplete)
+## Phase 5 — Organizer portal (core implementation complete; provider operations deferred)
 
 - [x] Separate responsive Next.js organizer workspace with authenticated HttpOnly-cookie session
 - [x] Organizer-only API role with owner-scoped committee read/edit and request decisions
 - [x] Create/update committee drafts and submit for review; customer discovery only shows published records
 - [x] View requests for owned committees and accept/decline pending requests when published
 - [x] Organizer verification and committee review states surfaced in the workspace
-- [ ] Complete organizer dashboard, profile/security, staff, committee lifecycle/history and detailed configuration workflows
-- [ ] Add member allocation, member status/history, communication and replacement requests
-- [ ] Add collection tracking, reconciliation exceptions and authorized organizer reports
-- [ ] Add payout eligibility, requests, status/history and failed-payout handling after provider-backed workflows exist
-- [ ] Build the internal admin and regional/country partner portals, role-scoped workflows and enterprise BI/reporting listed in Master Prompt 04
-- [ ] Keep all committee approval and operational permissions enforced by the backend
+- [x] Owner-scoped dashboard totals and recent committee/application activity
+- [x] Editable organizer name, organization name and contact phone
+- [x] Committee status filters, capacity, contribution due/cutoff days and payout order settings
+- [x] Member request status filters with applicant names and server-side owner checks
+- [x] Keep customer discovery limited to published committees; pending submissions remain private
+- [ ] Live collection reconciliation, payout processing and financial reporting belong to Phase 7 and require approved providers
+- [ ] Internal admin and regional/country partner portals belong to Phase 6
+- [ ] Staff management, document verification, communication threads and disputes need separate product/API scope
 - [x] Organizer portal lint and production build pass
 
 ## Rough schedule

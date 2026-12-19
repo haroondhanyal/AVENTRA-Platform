@@ -23,6 +23,9 @@ export type Committee = {
   member_capacity: number;
   available_seats: number;
   start_date: string;
+  contribution_due_day?: number;
+  collection_cutoff_day?: number;
+  payout_order?: string;
   organizer_name: string;
   organizer_verified: boolean;
   terms: string;

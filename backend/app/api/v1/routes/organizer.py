@@ -25,7 +25,18 @@ class CommitteeRequest(BaseModel):
     duration: int = Field(ge=2, le=60)
     member_capacity: int = Field(ge=2, le=100)
     start_date: str
+    contribution_due_day: int = Field(default=1, ge=1, le=28)
+    collection_cutoff_day: int = Field(default=5, ge=1, le=28)
+    payout_order: Literal["organizer_defined", "rotation", "random"] = "organizer_defined"
     terms: str = Field(min_length=20, max_length=4000)
+
+    @field_validator("collection_cutoff_day")
+    @classmethod
+    def validate_cutoff_day(cls, value: int, info: Any) -> int:
+        due_day = info.data.get("contribution_due_day", 1)
+        if value < due_day:
+            raise ValueError("Collection cutoff must be on or after the contribution due day")
+        return value
 
     @field_validator("contribution_amount")
     @classmethod
@@ -86,6 +97,72 @@ def organizer_profile(
         "display_name": user.get("display_name"),
         "email": user["email"],
         "verified": user.get("organizer_verified", False),
+        "organization_name": user.get("organization_name", ""),
+        "contact_phone": user.get("contact_phone", ""),
+    }
+
+
+class OrganizerProfileUpdate(BaseModel):
+    display_name: str | None = Field(default=None, min_length=2, max_length=160)
+    organization_name: str | None = Field(default=None, max_length=160)
+    contact_phone: str | None = Field(default=None, max_length=32)
+
+
+@router.patch("/me")
+def update_organizer_profile(
+    payload: OrganizerProfileUpdate,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require_organizer(context[1])
+    changes = payload.model_dump(exclude_unset=True)
+
+    def update(data: dict[str, Any]) -> dict[str, Any]:
+        user = next((item for item in data.get("users", []) if item.get("id") == context[1]["id"]), None)
+        if user is None:
+            raise HTTPException(status_code=404, detail="Organizer account was not found")
+        for key, value in changes.items():
+            user[key] = value.strip() if isinstance(value, str) else value
+        return {
+            "id": user["id"],
+            "display_name": user.get("display_name"),
+            "email": user["email"],
+            "verified": user.get("organizer_verified", False),
+            "organization_name": user.get("organization_name", ""),
+            "contact_phone": user.get("contact_phone", ""),
+        }
+
+    return store.update(update)
+
+
+@router.get("/dashboard")
+def organizer_dashboard(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require_organizer(context[1])
+    data = store.read()
+    owned = [item for item in data.get("committees", []) if item.get("organizer_id") == context[1]["id"]]
+    owned_ids = {item["id"] for item in owned}
+    applications = [item for item in data.get("applications", []) if item.get("committee_id") in owned_ids]
+    accepted = sum(item.get("status") == "accepted" for item in applications)
+    recent = [
+        {"id": item["id"], "kind": "committee", "label": item["name"], "status": item["status"], "created_at": item.get("updated_at", item.get("created_at", 0))}
+        for item in owned
+    ] + [
+        {"id": item["id"], "kind": "application", "label": item.get("committee_name", "Membership request"), "status": item["status"], "created_at": item.get("created_at", 0)}
+        for item in applications
+    ]
+    return {
+        "total_committees": len(owned),
+        "active_committees": sum(item.get("status") == "published" for item in owned),
+        "completed_committees": sum(item.get("status") == "completed" for item in owned),
+        "draft_committees": sum(item.get("status") in {"draft", "changes_requested"} for item in owned),
+        "pending_review": sum(item.get("status") == "pending_review" for item in owned),
+        "total_members": accepted,
+        "pending_applications": sum(item.get("status") == "pending" for item in applications),
+        "recent_activity": sorted(recent, key=lambda item: item["created_at"], reverse=True)[:8],
+        "financial_reporting_available": False,
     }
 
 
@@ -230,7 +307,11 @@ def list_all_applications(
     require_organizer(context[1])
     data = store.read()
     owned = {item["id"] for item in data.get("committees", []) if item.get("organizer_id") == context[1]["id"]}
+    users = {item["id"]: item for item in data.get("users", [])}
     records = [item for item in data.get("applications", []) if item.get("committee_id") in owned]
     if status_filter:
         records = [item for item in records if item.get("status") == status_filter]
-    return records
+    return [
+        item | {"applicant_name": users.get(item.get("user_id"), {}).get("display_name") or "AVENTRA member"}
+        for item in records
+    ]
