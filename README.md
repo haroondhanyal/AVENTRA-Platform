@@ -13,13 +13,13 @@ AVENTRA helps people discover and manage community savings committees through co
 - **Separate apps:** customer web, Android/iOS mobile, and enterprise web portals.
 - **Initial stack:** FastAPI, Python's built-in JSON storage, Next.js, TypeScript, React Native and Expo.
 - **Development approach:** modular, small releases, clear ownership and junior-friendly code.
-- **Current stage:** Phase 2 — local backend foundation is complete.
+- **Current stage:** Phase 3 — customer web app is implemented and connected to the shared API.
 
 ## Repository map
 
 ```text
 backend/          Central API and local JSON development storage
-customer-web/     Customer website (planned)
+customer-web/     Customer website (Next.js, separate from mobile screens)
 mobile/           Android and iOS customer app (planned)
 enterprise-web/   Organizer, admin, partner and reporting portals (planned)
 docs/             Architecture, API, screens and team guides
@@ -38,7 +38,7 @@ To run the backend from VS Code without a separate database service, follow [the
 7. Payments, finance workflows and reporting
 8. Integration, quality review and launch preparation
 
-See [the architecture](docs/PROJECT-ARCHITECTURE.md), [development tracker](docs/DEVELOPMENT-TRACKER.md), and the other guides in [`docs/`](docs/).
+Run the website with the steps in [customer-web/README.md](customer-web/README.md). See [the architecture](docs/PROJECT-ARCHITECTURE.md), [development tracker](docs/DEVELOPMENT-TRACKER.md), and the other guides in [`docs/`](docs/).
 
 ## Important product boundary
 
@@ -46,6 +46,6 @@ Payment, custody, payout, KYC and country-specific operations require approved p
 
 ## Status
 
-Phase 1 planning is recorded in `docs/`. Phase 2's local backend foundation is complete; customer and enterprise screens are scheduled for later phases.
+Phase 1 planning and Phase 2's local backend foundation are complete. Phase 3 delivers customer web screens for account setup, committee discovery, memberships, notifications, support, and payment history. Payment initiation, email verification/recovery and payout schedules remain dependent on providers or organizer workflows.
 
 Start with [project scope](docs/PROJECT-SCOPE.md), [decisions and dependencies](docs/DECISIONS-AND-DEPENDENCIES.md), [repository structure](docs/REPOSITORY-STRUCTURE.md), and the [enterprise screen index](docs/ENTERPRISE-SCREEN-INDEX.csv).

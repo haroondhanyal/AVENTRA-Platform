@@ -3,13 +3,14 @@ import re
 import secrets
 import time
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import get_settings
+from app.core.locations import COUNTRIES, LOCATIONS
 from app.identity.passwords import hash_password, verify_password
 from app.identity.permissions import Permission, role_has_permission
 from app.storage.json_store import JsonStore, get_store
@@ -23,6 +24,7 @@ class RegisterRequest(BaseModel):
     email: str
     password: str = Field(min_length=12, max_length=128)
     display_name: str | None = Field(default=None, max_length=160)
+    terms_accepted: Literal[True]
 
     @field_validator("email")
     @classmethod
@@ -50,6 +52,14 @@ class RefreshRequest(BaseModel):
     refresh_token: str = Field(min_length=32, max_length=256)
 
 
+class ProfileUpdateRequest(BaseModel):
+    display_name: str = Field(min_length=2, max_length=160)
+    country_code: str = Field(min_length=2, max_length=2)
+    province: str = Field(min_length=2, max_length=100)
+    city: str = Field(min_length=2, max_length=100)
+    preferred_language: str = Field(default="en", min_length=2, max_length=12)
+
+
 class UserResponse(BaseModel):
     id: str
     email: str
@@ -57,6 +67,10 @@ class UserResponse(BaseModel):
     status: str
     email_verified: bool
     roles: list[str]
+    country_code: str | None = None
+    province: str | None = None
+    city: str | None = None
+    preferred_language: str = "en"
 
 
 class AuthResponse(BaseModel):
@@ -79,6 +93,10 @@ def public_user(user: dict[str, Any]) -> UserResponse:
         status=user["status"],
         email_verified=user["email_verified"],
         roles=user["roles"],
+        country_code=user.get("country_code"),
+        province=user.get("province"),
+        city=user.get("city"),
+        preferred_language=user.get("preferred_language", "en"),
     )
 
 
@@ -171,6 +189,7 @@ def register(
         "display_name": payload.display_name.strip() if payload.display_name else None,
         "status": "active",
         "email_verified": False,
+        "terms_accepted": True,
         "roles": ["customer"],
         "created_at": now,
     }
@@ -294,3 +313,33 @@ def me(
     if not role_has_permission(context[1]["roles"], Permission.USER_READ):
         raise HTTPException(status_code=403, detail="You do not have permission to view this profile")
     return public_user(context[1])
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_me(
+    payload: ProfileUpdateRequest,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> UserResponse:
+    user_id = context[1]["id"]
+    if not any(country["code"] == payload.country_code.upper() for country in COUNTRIES):
+        raise HTTPException(status_code=422, detail="Choose a supported country")
+    provinces = LOCATIONS.get(payload.country_code.upper(), [])
+    selected_province = next((item for item in provinces if item["name"] == payload.province), None)
+    if selected_province is None:
+        raise HTTPException(status_code=422, detail="Choose a province from the available list")
+    cities = LOCATIONS.get(selected_province["id"], [])
+    if not any(item["name"] == payload.city for item in cities):
+        raise HTTPException(status_code=422, detail="Choose a city from the available list")
+
+    def update_profile(data: dict[str, Any]) -> dict[str, Any] | None:
+        user = next((item for item in data["users"] if item["id"] == user_id), None)
+        if user is None:
+            return None
+        user.update(payload.model_dump() | {"country_code": payload.country_code.upper()})
+        return user
+
+    updated_user = store.update(update_profile)
+    if updated_user is None:
+        raise HTTPException(status_code=404, detail="Account was not found")
+    return public_user(updated_user)

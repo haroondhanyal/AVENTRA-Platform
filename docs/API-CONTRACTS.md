@@ -1,6 +1,6 @@
 # Initial API Contracts
 
-All clients use the central backend. Prefix: `/api/v1`. OpenAPI is the source for client types; endpoint details below are planning examples and must be agreed before frontend integration.
+All clients use the central backend. Prefix: `/api/v1`. OpenAPI is the source for client types. Phase 3 customer routes are implemented as described below.
 
 ## API conventions
 
@@ -24,20 +24,31 @@ Foundation and authentication endpoints now implemented:
 | `POST /api/v1/auth/refresh` | Rotate a refresh token and issue a new token pair | Public; valid refresh token required |
 | `POST /api/v1/auth/logout` | Revoke the current session | Bearer access token |
 | `GET /api/v1/auth/me` | Read the authenticated account | Bearer access token |
+| `PATCH /api/v1/auth/me` | Update name, country, province, city and preferred language | Bearer access token |
+| `GET /api/v1/countries` | List supported countries | Public |
+| `GET /api/v1/locations?parent_id=PK` | List regions/cities for a country or region | Public |
+| `GET /api/v1/committees` | Search published committees | Public |
+| `GET /api/v1/committees/{id}` | Read published committee details | Public |
+| `POST /api/v1/committees/{id}/applications` | Request to join a published committee | Bearer access token |
+| `GET /api/v1/me/memberships` | List the signed-in customer's requests | Bearer access token |
+| `GET /api/v1/me/payments` | List recorded payments | Bearer access token |
+| `GET /api/v1/me/notifications` | List account notifications | Bearer access token |
+| `GET /api/v1/me/support/tickets` | List support requests | Bearer access token |
+| `POST /api/v1/support/tickets` | Create a support request | Bearer access token |
 
 All endpoints return JSON except logout, which returns `204 No Content`. Responses include an `X-Request-ID`; a valid UUID supplied by a caller is preserved, otherwise one is generated. HTTP and validation errors use the documented `error` envelope.
 
-Accounts, roles and sessions are stored in the local JSON file. Registration uses email/password; email verification, OTP, MFA and account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
+Accounts, profile data, committee applications, support requests, and recorded activity use the local JSON file. Registration uses email/password; email verification, OTP, MFA and account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
 
 | Group | Example routes | Consumers |
 | --- | --- | --- |
 | Authentication | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me` | Customer web, mobile, enterprise |
-| Profile and locations | `GET/PATCH /me`, `GET /countries`, `GET /locations?parent_id=...` | Customer web, mobile |
+| Profile and locations | `GET/PATCH /auth/me`, `GET /countries`, `GET /locations?parent_id=...` | Customer web, mobile |
 | Committee discovery | `GET /committees`, `GET /committees/{id}` | Customer web, mobile |
 | Membership | `POST /committees/{id}/applications`, `GET /me/memberships` | Customer web, mobile |
 | Organizer | `POST /organizer/committees`, `GET /organizer/committees`, `GET /organizer/committees/{id}/members` | Enterprise web |
 | Operations | `GET /admin/review-queue`, `POST /admin/committees/{id}/decision` | Admin portal |
-| Payments | `POST /contributions/{id}/payment-intents`, `GET /me/payments` | Customer apps |
+| Payments | `GET /me/payments`; payment-intent creation awaits provider approval | Customer apps |
 | Support | `POST /support/tickets`, `GET /me/support/tickets` | Customer apps, enterprise |
 
 ## Decisions before integration

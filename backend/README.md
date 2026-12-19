@@ -1,6 +1,6 @@
 # Central Backend
 
-Phase 2 implementation: one FastAPI backend and a local JSON file store using Python's built-in `json` module. It runs from VS Code without a SQL database, database server, container or extra storage service. See [architecture](../docs/PROJECT-ARCHITECTURE.md), [API contracts](../docs/API-CONTRACTS.md), and [open product decisions](../docs/DECISIONS-AND-DEPENDENCIES.md).
+One FastAPI backend and a local JSON file store using Python's built-in `json` module. It runs from VS Code without a SQL database, database server, container or extra storage service. It serves customer web flows and remains the shared API for mobile. See [architecture](../docs/PROJECT-ARCHITECTURE.md), [API contracts](../docs/API-CONTRACTS.md), and [open product decisions](../docs/DECISIONS-AND-DEPENDENCIES.md).
 
 ## Run locally
 
@@ -31,6 +31,8 @@ The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Live
 - Consistent HTTP/validation error envelope and request ID header.
 - Liveness and local storage readiness endpoints.
 - Pinned backend dependencies and a lint-only GitHub Actions workflow.
+- Customer endpoints for country/location lists, published committee discovery, membership applications, payment records, notifications and support tickets.
+- Authenticated customer profile updates with server-side location validation.
 
 This local foundation uses email/password authentication. Email verification, SMS OTP, MFA and a production session-delivery policy still require product/provider decisions. There is no mock payment success behavior.
 

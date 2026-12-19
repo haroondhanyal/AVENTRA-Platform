@@ -44,6 +44,19 @@
 | 7. Payments/reporting | Approved provider flows, reconciliation and reports | Sandbox flows reconciled; report access scoped |
 | 8. Integration/release | Stabilization, deployment and release preparation | Operational, security, recovery and release criteria met |
 
+## Phase 3 — Customer web (local implementation complete)
+
+- [x] Separate Next.js customer website with responsive public and authenticated screens
+- [x] Registration/login with HttpOnly session cookies and shared API proxy
+- [x] Profile onboarding using API-backed country, region and city options
+- [x] Public committee discovery/details and authenticated membership requests
+- [x] Dashboard, memberships, payment records, notifications, support and settings
+- [x] API persistence for customer applications and support requests in local JSON
+- [x] User-facing states explain email, payment and payout features that require pending integrations
+- [ ] Connect approved email provider for verification/recovery
+- [ ] Populate customer discovery through organizer portal (Phase 5) or approved seed data
+- [ ] Payment provider and payout workflow (Phase 7)
+
 ## Rough schedule
 
 For 8–9 full-time developers, plan roughly 2–3 weeks for planning, 4–6 months to a carefully scoped MVP, and 9–15 months for a broad prompt-aligned release. This is an early estimate, not a commitment. Provider onboarding, legal/country review, changing requirements and app-store review can extend it.

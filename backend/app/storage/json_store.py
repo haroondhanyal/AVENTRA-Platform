@@ -45,7 +45,17 @@ class JsonStore:
 
     def _read_data(self) -> dict[str, Any]:
         if not self.file_path.exists():
-            return {"schema_version": 1, "users": [], "sessions": [], "login_attempts": []}
+            return {
+                "schema_version": 1,
+                "users": [],
+                "sessions": [],
+                "login_attempts": [],
+                "committees": [],
+                "applications": [],
+                "support_tickets": [],
+                "notifications": [],
+                "payments": [],
+            }
 
         try:
             with self.file_path.open("r", encoding="utf-8") as file:
@@ -55,7 +65,19 @@ class JsonStore:
 
         if not isinstance(data, dict) or data.get("schema_version") != 1:
             raise RuntimeError("Local data file has an unsupported format")
-        if any(not isinstance(data.get(key), list) for key in ("users", "sessions", "login_attempts")):
+        list_fields = (
+            "users",
+            "sessions",
+            "login_attempts",
+            "committees",
+            "applications",
+            "support_tickets",
+            "notifications",
+            "payments",
+        )
+        for key in list_fields:
+            data.setdefault(key, [])
+        if any(not isinstance(data.get(key), list) for key in list_fields):
             raise RuntimeError("Local data file has an invalid structure")
 
         return data

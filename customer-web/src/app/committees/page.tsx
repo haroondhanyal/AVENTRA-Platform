@@ -1,0 +1,35 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, Compass, Search, SlidersHorizontal, UsersRound } from "lucide-react";
+import { FormEvent, useState } from "react";
+import { PublicLayout } from "@/components/public-layout";
+import { CommitteeCard } from "@/components/committee-card";
+import { EmptyState } from "@/components/empty-state";
+import { api } from "@/lib/api";
+import type { Committee, PageResult } from "@/lib/types";
+
+export default function CommitteeDiscoveryPage() {
+  const [search, setSearch] = useState("");
+  const [location, setLocation] = useState("");
+  const [frequency, setFrequency] = useState("");
+  const [filters, setFilters] = useState({ search: "", location: "", frequency: "" });
+  const query = useQuery({
+    queryKey: ["committees", filters],
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (filters.search) params.set("query", filters.search);
+      if (filters.location) params.set("location", filters.location);
+      if (filters.frequency) params.set("frequency", filters.frequency);
+      return api<PageResult<Committee>>(`committees?${params.toString()}`);
+    },
+  });
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFilters({ search: search.trim(), location: location.trim(), frequency });
+  }
+
+  return <PublicLayout><section className="discovery-hero"><div className="container"><p className="eyebrow">FIND YOUR COMMUNITY</p><h1>Explore committees<br /><em>with clarity.</em></h1><p>Compare schedules, locations and contribution details before you send a request.</p><form className="search-panel" onSubmit={submit}><label><Search size={18} /><span><small>KEYWORD</small><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Committee name" /></span></label><label><Compass size={18} /><span><small>LOCATION</small><input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City or area" /></span></label><label className="frequency-field"><SlidersHorizontal size={18} /><span><small>FREQUENCY</small><select value={frequency} onChange={(event) => setFrequency(event.target.value)}><option value="">Any schedule</option><option value="Monthly">Monthly</option><option value="Weekly">Weekly</option><option value="Bi-weekly">Bi-weekly</option></select></span></label><button className="button button-dark" type="submit">Search <ArrowRight size={16} /></button></form><div className="search-helper">Only published committees are shown. Review each committee’s rules before applying.</div></div></section><section className="section discovery-results"><div className="container"><div className="results-heading"><div><p className="eyebrow">AVAILABLE COMMUNITIES</p><h2>{query.data?.total ?? "—"} committees found</h2></div><span className="results-country">Pakistan <span className="country-dot" /></span></div>{query.isLoading ? <div className="loading-grid"><span className="loading-orb" />Finding committees…</div> : query.isError ? <EmptyState icon={<Compass size={24} />} title="We couldn’t load committees" message="Check your connection and try again. The AVENTRA API must be running to show current listings." action={<button className="button button-dark" onClick={() => query.refetch()}>Try again</button>} /> : query.data?.items.length ? <div className="committee-grid">{query.data.items.map((committee) => <CommitteeCard key={committee.id} committee={committee} />)}</div> : <EmptyState icon={<Compass size={24} />} title="No committees are listed yet" message="There are no published committees matching these filters right now. Check back as organizers add their communities." action={<button className="button button-outline" onClick={() => { setSearch(""); setLocation(""); setFrequency(""); setFilters({ search: "", location: "", frequency: "" }); }}>Clear filters</button>} />}</div></section><section className="organizer-callout"><div className="container organizer-callout-inner"><div><span className="callout-mark"><UsersRound size={20} /></span><div><p className="eyebrow">KNOW AN ORGANIZER?</p><h2>Good communities start with people.</h2><p>Learn how organizers can bring their committee online.</p></div></div><Link href="/organizers" className="text-link">For organizers <ArrowRight size={16} /></Link></div></section></PublicLayout>;
+}
