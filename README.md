@@ -9,21 +9,23 @@ AVENTRA helps people discover and manage community savings committees through co
 
 ## Project at a glance
 
-- **One backend API and database** shared by all applications.
+- **One backend API** shared by all applications; the early development build stores data in a local JSON file.
 - **Separate apps:** customer web, Android/iOS mobile, and enterprise web portals.
-- **Initial stack:** FastAPI, PostgreSQL, Next.js, TypeScript, React Native and Expo.
+- **Initial stack:** FastAPI, Python's built-in JSON storage, Next.js, TypeScript, React Native and Expo.
 - **Development approach:** modular, small releases, clear ownership and junior-friendly code.
-- **Current stage:** Phase 1 — planning, architecture and project foundation.
+- **Current stage:** Phase 2 — local backend foundation is complete.
 
 ## Repository map
 
 ```text
-backend/          Central API and database application (planned)
+backend/          Central API and local JSON development storage
 customer-web/     Customer website (planned)
 mobile/           Android and iOS customer app (planned)
 enterprise-web/   Organizer, admin, partner and reporting portals (planned)
 docs/             Architecture, API, screens and team guides
 ```
+
+To run the backend from VS Code without a separate database service, follow [the backend setup guide](backend/README.md). It stores development data in a local JSON file.
 
 ## Phase plan
 
@@ -44,6 +46,6 @@ Payment, custody, payout, KYC and country-specific operations require approved p
 
 ## Status
 
-This repository currently contains the completed Phase 1 planning baseline. Application code will be added in later phases after the MVP decisions and API contracts are reviewed.
+Phase 1 planning is recorded in `docs/`. Phase 2's local backend foundation is complete; customer and enterprise screens are scheduled for later phases.
 
 Start with [project scope](docs/PROJECT-SCOPE.md), [decisions and dependencies](docs/DECISIONS-AND-DEPENDENCIES.md), [repository structure](docs/REPOSITORY-STRUCTURE.md), and the [enterprise screen index](docs/ENTERPRISE-SCREEN-INDEX.csv).

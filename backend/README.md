@@ -1,3 +1,37 @@
 # Central Backend
 
-Planned Phase 2 application: one FastAPI modular backend and PostgreSQL source of truth for every AVENTRA client. See [architecture](../docs/PROJECT-ARCHITECTURE.md) and [API contracts](../docs/API-CONTRACTS.md). No backend implementation is included in Phase 1.
+Phase 2 implementation: one FastAPI backend and a local JSON file store using Python's built-in `json` module. It runs from VS Code without a SQL database, database server, container or extra storage service. See [architecture](../docs/PROJECT-ARCHITECTURE.md), [API contracts](../docs/API-CONTRACTS.md), and [open product decisions](../docs/DECISIONS-AND-DEPENDENCIES.md).
+
+## Run locally
+
+Open the AVENTRA repository in VS Code. In the integrated terminal, enter the backend folder and run:
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
+
+In Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and copy the env file with `Copy-Item .env.example .env`.
+
+In VS Code, choose **Python: Select Interpreter** and select `backend/.venv`.
+
+The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Liveness is `GET /api/v1/health/live`; readiness is `GET /api/v1/health/ready`. The JSON store is created at `data/aventra.json` on its first write or readiness request.
+
+## Current foundation
+
+- Versioned API routing and OpenAPI generation.
+- Configuration from environment variables; secrets stay out of source control.
+- Local JSON storage for user accounts, role labels and sessions, with atomic file replacement.
+- Email/password registration and login, protected `/me`, logout and refresh-token rotation.
+- Hashed passwords and stored token hashes; sign-in attempts are temporarily rate-limited.
+- Consistent HTTP/validation error envelope and request ID header.
+- Liveness and local storage readiness endpoints.
+- Pinned backend dependencies and a lint-only GitHub Actions workflow.
+
+This local foundation uses email/password authentication. Email verification, SMS OTP, MFA and a production session-delivery policy still require product/provider decisions. There is no mock payment success behavior.
+
+The JSON file store is for local development and a single API process. It is not ready for production financial data: it does not provide safe multi-process coordination, fine-grained queries, automated backup, or recovery management.

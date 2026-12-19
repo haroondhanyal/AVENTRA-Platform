@@ -26,7 +26,7 @@
 - Validate all client input, authorize every protected action, and return consistent errors.
 - Use decimal arithmetic for money and explicit currency codes.
 - Financial writes are idempotent and create audit records; do not trust client-declared payment success.
-- Add migrations for schema changes; never manually alter production data without an approved procedure.
+- Update and validate the JSON file format explicitly when its shape changes; never silently discard existing local data.
 
 ## Collaboration
 

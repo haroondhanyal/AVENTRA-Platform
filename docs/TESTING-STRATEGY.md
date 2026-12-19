@@ -5,7 +5,7 @@ Testing is planned by risk and feature. No claim of implementation or test compl
 ## Layers
 
 - **Backend unit:** schedule rules, permissions, currency calculations and state transitions.
-- **Backend integration/API:** database migrations, authentication, authorization, pagination and error contracts.
+- **Backend integration/API:** JSON file persistence and recovery behavior, authentication, authorization, pagination and error contracts.
 - **Frontend unit/component:** forms, screen states, formatting and permission-aware behavior.
 - **Cross-app end to end:** primary journeys on web; critical navigation and flows on Android/iOS.
 - **Security/access:** role escalation, geographic scope, session handling, input validation and sensitive exports.

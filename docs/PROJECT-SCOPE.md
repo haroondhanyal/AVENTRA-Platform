@@ -17,7 +17,7 @@ This document consolidates the four AVENTRA master prompts and the supplied ente
 
 ## Rules that apply across apps
 
-- One central backend and database; all clients use documented versioned APIs.
+- One central backend; all clients use documented versioned APIs and one shared source of truth.
 - Start with a modular monolith. Do not create frontend business backends or premature microservices.
 - Every screen has a distinct route and screen file; common components are reused without merging unrelated screens.
 - Backend is authoritative for permissions, schedules, payments and state transitions.

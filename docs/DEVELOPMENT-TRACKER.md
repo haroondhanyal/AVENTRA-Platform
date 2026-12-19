@@ -3,23 +3,40 @@
 ## Phase 1 — Planning and foundation
 
 - [x] Record architecture and proposed application boundaries
-- [x] Draft initial database model and API contract
+- [x] Draft initial data model and API contract
 - [x] Index all 253 named enterprise screens/reports and initial customer web/mobile screen groups
 - [x] Create coding, ownership, integration and QA guides
 - [x] Record requirements dependencies, conflicts and decisions to resolve
 - [x] Document proposed full repository structure and app boundaries
 - [x] Document team ownership and integration approach
+- [x] Product scope baseline, architecture, data/API drafts, screen index, owners and decisions recorded
 - [ ] Product owner approval: MVP scope, initial country and release priorities
 - [ ] Business/legal approval: custody/settlement model and customer disclosures
 - [ ] Engineering decision: identity/KYC/payment providers, hosting and operational targets
 - [ ] Assign actual developers to the proposed ownership slots
+
+## Phase 2 — Backend foundation (local development complete)
+
+- [x] FastAPI app with versioned `/api/v1` routes and generated OpenAPI
+- [x] Environment-based settings and local JSON file storage
+- [x] Liveness/readiness API endpoints and request ID/error envelope
+- [x] Email/password registration and login with protected profile endpoint
+- [x] Expiring access sessions, rotating refresh tokens, logout and login throttling
+- [x] VS Code setup steps and lint CI workflow
+- [x] Pin direct backend dependencies in simple requirements files
+- [x] Validate lint, Python compilation, OpenAPI routes and API liveness/readiness
+
+### Deferred beyond the local Phase 2 foundation
+
+- Email verification, SMS OTP, MFA and account recovery need product/provider decisions.
+- Replace single-process local JSON storage before production or concurrent financial activity.
 
 ## Eight delivery phases
 
 | Phase | Outcome | Exit condition |
 | --- | --- | --- |
 | 1. Planning | Architecture, scope, screen/API/DB plans, owners | Decisions and MVP are approved |
-| 2. Backend foundation | API app, DB migrations, identity, permissions, CI basics | Authenticated API and migration path work in dev |
+| 2. Backend foundation | API app, local persistence, identity and CI basics | Authenticated API and local persistence work in VS Code |
 | 3. Customer web | Public pages, onboarding, discovery and customer area | Core customer journey uses real API contracts |
 | 4. Customer mobile | Android/iOS onboarding and core customer journeys | Both platforms use central API and build internally |
 | 5. Organizer portal | Committee and member operations | Authorized organizer workflows work end to end |

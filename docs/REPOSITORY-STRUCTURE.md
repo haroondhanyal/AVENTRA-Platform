@@ -8,13 +8,13 @@ aventra-platform/
 │   ├── app/
 │   │   ├── api/v1/
 │   │   ├── core/ config/ security/
-│   │   ├── identity/ users/ locations/ organizations/
+│   │   ├── identity/ storage/ users/ locations/ organizations/
 │   │   ├── committees/ memberships/ contributions/
 │   │   ├── payments/ payouts/ reconciliation/ finance/
 │   │   ├── risk/ compliance/ kyc/ disputes/ support/
 │   │   ├── notifications/ documents/ subscriptions/ fees/
 │   │   ├── workflows/ audit/ reporting/ integrations/ admin/
-│   ├── migrations/ tests/ scripts/ docs/ infrastructure/
+│   ├── tests/ docs/
 │   └── README.md
 ├── customer-web/
 │   ├── app/ (Next.js routes; one page per screen)

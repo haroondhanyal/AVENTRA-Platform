@@ -2,20 +2,20 @@
 
 ## Purpose
 
-Build a committee-management platform with customer apps and operational portals, all backed by one central API and database. Start as a modular monolith so the team can understand and deploy one backend before considering extra services.
+Build a committee-management platform with customer apps and operational portals, all backed by one central API. Use simple local file storage for the VS Code development build.
 
 ## Applications and stack
 
 | Area | Initial choice | Responsibility |
 | --- | --- | --- |
-| Backend | Python, FastAPI, SQLAlchemy, Alembic | API, permissions, business rules, persistence, audit |
-| Database | PostgreSQL | Transactional source of truth |
+| Backend | Python 3.13, FastAPI | API, permissions, business rules and sessions |
+| Local persistence | Python built-in JSON module (`backend/data/aventra.json`) | Simple single-process development file |
 | Customer web | Next.js, React, TypeScript | Public website and customer journeys |
 | Mobile | React Native, Expo, TypeScript | Android and iOS customer journeys |
 | Enterprise web | Next.js, React, TypeScript | Organizer, internal admin and partner workspaces |
 | API docs | OpenAPI | Shared contract and typed client generation |
 
-Versions will be selected together during implementation and pinned in lockfiles. Redis, job queues, analytics warehouse and BI tooling are deferred until specific needs are validated.
+Current backend package versions are pinned in `backend/requirements.txt`. The JSON store is intended only for local development with a single API process. It is not suitable for production financial data or multiple API processes. Redis, job queues, analytics warehouse and BI tooling are deferred until specific needs are validated.
 
 ## System shape
 
@@ -24,7 +24,7 @@ flowchart LR
   CW[Customer Web] --> API[Central FastAPI API]
   MOB[Android / iOS App] --> API
   EW[Enterprise Web Portals] --> API
-  API --> DB[(PostgreSQL)]
+  API --> DB[(Local JSON file during development)]
   API --> EXT[Approved external providers]
   API --> AUD[Audit events]
 ```
@@ -35,9 +35,9 @@ All business rules and authorization checks live on the backend. Frontends may v
 
 ```text
 backend/
-  app/{api/v1,core,identity,users,locations,committees,memberships,payments,payouts,
+  app/{api/v1,core,identity,storage,users,locations,committees,memberships,payments,payouts,
        finance,kyc,support,notifications,audit,reporting,admin}/
-  migrations/ tests/ docs/
+  tests/ docs/
 customer-web/
   app/ components/ features/ lib/ public/
 mobile/
@@ -61,7 +61,8 @@ Identity and access; locations; organizations and partners; committees and sched
 - Use idempotency for financial requests and verify provider callbacks.
 - Never treat uploaded evidence as payment confirmation.
 - Store secrets outside source control; use least privilege and secure transport.
-- Keep analytics workloads away from the transactional database as scale requires.
+- Keep heavy analytics separate from primary records as the platform grows.
+- Replace local JSON storage before production or concurrent financial operations.
 
 ## Delivery boundary
 

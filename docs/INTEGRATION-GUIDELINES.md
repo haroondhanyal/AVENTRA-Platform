@@ -9,7 +9,7 @@ All apps connect to one versioned backend API. Do not add business logic or a se
 1. Agree on route, request/response schema, errors, auth and permission scope.
 2. Update OpenAPI and this contract documentation.
 3. Review changes with all consuming app owners.
-4. Implement backend behavior and migrations.
+4. Implement backend behavior and update the versioned local data format when required.
 5. Generate/update typed clients or API types.
 6. Integrate one screen at a time and handle loading/error/empty states.
 
@@ -26,4 +26,4 @@ All apps connect to one versioned backend API. Do not add business logic or a se
 
 ## Change coordination
 
-API, schema, auth, shared tokens and navigation changes require review from the relevant owners. Use feature branches and focused PRs; avoid parallel edits to shared files. Record breaking changes and migration steps before merging.
+API, data format, auth, shared tokens and navigation changes require review from the relevant owners. Use feature branches and focused PRs; avoid parallel edits to shared files. Record breaking changes and data upgrade steps before merging.

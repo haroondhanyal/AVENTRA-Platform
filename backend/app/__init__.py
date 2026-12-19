@@ -1,0 +1,1 @@
+"""AVENTRA central API application."""

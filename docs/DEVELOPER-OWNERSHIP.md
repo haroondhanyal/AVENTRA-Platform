@@ -21,5 +21,5 @@ For an 8-person team, distribute QA/release ownership across feature owners with
 - Backend owns validation, permission enforcement, state transitions and authoritative records.
 - Frontend owners own their application screens and app-local navigation.
 - API contract changes are proposed in `API-CONTRACTS.md` and reviewed by affected app owners before implementation.
-- Database migrations are owned by backend and reviewed for affected features.
-- Every feature PR names impacted apps, migration/API changes and validation performed.
+- Backend owns and reviews changes to the shared JSON data format.
+- Every feature PR names impacted apps, data/API changes and validation performed.

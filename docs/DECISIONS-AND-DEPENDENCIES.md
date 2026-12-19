@@ -1,11 +1,12 @@
 # Decisions, Dependencies and Conflicts
 
-Phase 1 is complete as a documented baseline, but these product and operational decisions must be resolved before the dependent feature is implemented. The project owner can approve a minimal first release and defer later items.
+Phase 1 planning is complete. These product and operational decisions must be resolved before dependent features are implemented. The project owner can approve a minimal first release and defer later items.
 
 ## Decisions required
 
 | Decision | Why it matters | Blocks or changes |
 | --- | --- | --- |
+| Local development storage is a JSON file | No SQL database or separate service is needed to work in VS Code | Single-process only; replace before production financial operations |
 | Initial country/countries and rollout order | Rules, currency, time zone, language, payment and identity requirements vary | Country config, onboarding, schedule, KYC, provider setup |
 | Legal/operating model for holding, collecting and paying committee funds | The prompts explicitly prohibit assuming an unlicensed wallet or custody model | Payments, payouts, ledger, customer disclosures |
 | Licensed payment and payout partners, sandbox access, webhook specs | Provider callbacks and settlement data are the source for payment confirmation | Payment intents, payouts, reconciliation |
@@ -23,7 +24,7 @@ Phase 1 is complete as a documented baseline, but these product and operational 
 
 1. Country/legal model → provider selection and compliant disclosures.
 2. Identity/session decisions → all protected routes and role-specific screens.
-3. Committee rules → database schema, schedule engine and membership states.
+3. Committee rules → shared data format, schedule engine and membership states.
 4. API contract and OpenAPI → web/mobile typed clients and integration.
 5. Provider contracts → payment callback verification, reconciliation and payout state.
 6. KYC/data retention policy → document storage, review UI and audit controls.
@@ -33,7 +34,7 @@ Phase 1 is complete as a documented baseline, but these product and operational 
 ## Tensions in the prompts to resolve
 
 - “Complete platform/all screens” is broad, while initialization explicitly says not to build all ~420 screens in the first task. Use phased delivery and a prioritized MVP.
-- Latest releases are requested, while exact compatible package versions cannot be selected until build start. Pin versions then and keep lockfiles.
+- Exact backend package versions are pinned in `backend/requirements.txt` to keep local setup simple; review updates together for compatibility.
 - The backend prompts mention Redis, background jobs, broker, BI warehouse and real-time updates conditionally. Avoid adding these to the first backend until measured requirements justify them.
 - Enterprise project tree contains corporate HR, detailed infrastructure administration and data warehouse management screens. Confirm whether these are actual AVENTRA product requirements or later internal tooling; do not assume they belong in MVP.
 - Prompts mention payments and payouts but prohibit unlicensed custody/wallet behavior. Provider and legal model must be settled before live financial flows.
