@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: { default: "AVENTRA — One Network. Shared Prosperity.", template: "%s | AVENTRA" },
   description: "Discover community savings committees and follow every step with clarity.",
   applicationName: "AVENTRA",
+  icons: { icon: "/icon.svg?v=aventra-brand-2", shortcut: "/icon.svg?v=aventra-brand-2", apple: "/icon.svg?v=aventra-brand-2" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
