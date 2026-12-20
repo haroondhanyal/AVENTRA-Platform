@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
 import { Link } from "expo-router";
-import { Text } from "react-native";
-import { api } from "../../src/api";
-import { Card, commonStyles, Empty, ErrorText, Heading, Screen } from "../../src/components/ui";
-import { Notification, NotificationPreferences, Payment, Payout } from "../../src/types";
+import { Text, View } from "react-native";
+import { Card, commonStyles, Heading, Screen } from "../../src/components/ui";
 import { theme } from "../../src/theme";
 
+const modules = [
+  { href: "/payments" as const, title: "Payment history", detail: "See recorded contributions and transaction references." },
+  { href: "/payouts" as const, title: "Payout information", detail: "Review payout records and schedules returned by AVENTRA." },
+  { href: "/notifications" as const, title: "Notifications", detail: "Open account and committee updates." },
+];
+
 export default function ActivityScreen() {
-  const [payments, setPayments] = useState<Payment[]>([]); const [payouts, setPayouts] = useState<Payout[]>([]); const [alerts, setAlerts] = useState<Notification[]>([]); const [alertsEnabled, setAlertsEnabled] = useState(true); const [error, setError] = useState(""); const [loading, setLoading] = useState(true);
-  useEffect(() => { let active = true; Promise.all([api<Payment[]>("me/payments"), api<Payout[]>("me/payouts"), api<Notification[]>("me/notifications"), api<NotificationPreferences>("me/notification-preferences")]).then(([p, o, n, preferences]) => { if (active) { setPayments(p); setPayouts(o); setAlertsEnabled(preferences.in_app_enabled); setAlerts(preferences.in_app_enabled ? n : []); } }).catch((reason) => { if (active) setError(reason.message); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, []);
-  return <Screen><Heading eyebrow="Account activity" title="Payments & updates." detail="Only records returned by AVENTRA API are shown here." />{error ? <ErrorText>{error}</ErrorText> : null}<Text style={commonStyles.cardTitle}>Payment history</Text>{payments.length ? payments.map((item) => <Card key={item.id}><Text style={commonStyles.status}>{item.status}</Text><Text style={commonStyles.cardTitle}>{item.currency} {Number(item.amount).toLocaleString()}</Text><Text style={commonStyles.cardBody}>{item.reference || "No reference"} · {new Date(item.created_at * 1000).toLocaleDateString()}</Text></Card>) : !loading ? <Empty title="No payment records yet" message="Confirmed payment activity will appear here when recorded." /> : null}<Text style={commonStyles.cardTitle}>Payout information</Text>{payouts.length ? payouts.map((item) => <Card key={item.id}><Text style={commonStyles.status}>{item.status}</Text><Text style={commonStyles.cardTitle}>{item.currency} {Number(item.amount).toLocaleString()}</Text><Text style={commonStyles.cardBody}>{item.expected_at ? `Expected ${new Date(item.expected_at * 1000).toLocaleDateString()}` : "Payout schedule from your committee"}</Text></Card>) : !loading ? <Empty title="No payout schedule yet" message="A payout will appear after your organizer publishes a schedule." /> : null}<Text style={commonStyles.cardTitle}>Notifications</Text>{!alertsEnabled && !loading ? <Empty title="In-app alerts are paused" message="Turn them on in profile settings to see account updates here." /> : alerts.length ? alerts.map((item) => <Card key={item.id}><Text style={commonStyles.cardTitle}>{item.title}</Text><Text style={commonStyles.cardBody}>{item.message}</Text><Text style={{ color: theme.muted, fontSize: 10 }}>{new Date(item.created_at * 1000).toLocaleString()}</Text></Card>) : !loading ? <Empty title="You are all caught up" message="Account updates will appear here." /> : null}<Link href="/(tabs)/profile" style={{ color: theme.teal, fontWeight: "700" }}>Notification preferences →</Link><Link href="/support" style={{ color: theme.teal, fontWeight: "700" }}>Contact support →</Link></Screen>;
+  return <Screen><Heading eyebrow="Account activity" title="Your activity." detail="Choose a separate account module to see its details." />{modules.map((item) => <Link href={item.href} key={item.href} asChild><Card><View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}><View style={{ flex: 1 }}><Text style={commonStyles.cardTitle}>{item.title}</Text><Text style={commonStyles.cardBody}>{item.detail}</Text></View><Text accessibilityElementsHidden style={{ color: theme.teal, fontSize: 21 }}>↗</Text></View></Card></Link>)}</Screen>;
 }

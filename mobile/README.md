@@ -21,7 +21,9 @@ Press `a` for an Android emulator or `i` for an iOS simulator. Set `EXPO_PUBLIC_
 
 - Registration, sign-in, secure token storage, session refresh and sign-out.
 - API-backed location onboarding and profile updates.
-- Dashboard, searchable/filterable committee discovery, committee details/join, status-filtered memberships, payment/payout records, notifications, support and profile/language settings.
+- Dashboard, searchable/filterable committee discovery, committee details/join and status-filtered memberships.
+- Separate payment history (`/payments`), payout information (`/payouts`) and notifications (`/notifications`) screens, linked from the Activity tab.
+- Support, profile and language settings.
 - Network errors and empty/loading states in each data flow.
 
 The app's Expo Router scheme is `aventra://`; route links can open app screens when the app is installed. Push registration and delivery need an approved push provider and are not enabled yet.
