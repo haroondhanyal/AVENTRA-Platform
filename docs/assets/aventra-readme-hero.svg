@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="0 0 1200 290" fill="none">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1200" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1629"/>
+      <stop offset=".56" stop-color="#13243B"/>
+      <stop offset="1" stop-color="#0B1728"/>
+    </linearGradient>
+    <radialGradient id="goldGlow" cx="0" cy="0" r="1" gradientTransform="matrix(290 0 0 210 1050 40)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D8B978" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#D8B978" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tealGlow" cx="0" cy="0" r="1" gradientTransform="matrix(250 0 0 170 130 280)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#36B7A6" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#36B7A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="28" y1="70" x2="100" y2="164" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F1D99D"/>
+      <stop offset="1" stop-color="#C9A65F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="290" rx="24" fill="url(#base)"/>
+  <rect width="1200" height="290" rx="24" fill="url(#goldGlow)"/>
+  <rect width="1200" height="290" rx="24" fill="url(#tealGlow)"/>
+  <path d="M0 226H1200M850 0V290" stroke="#D8B978" stroke-opacity=".08"/>
+  <rect x="63" y="68" width="105" height="105" rx="25" fill="#0A1425" stroke="#D8B978" stroke-opacity=".42"/>
+  <path d="m115.5 88 35.4 66h-20.4l-5.5-11.5H106L100.5 154H80.1l35.4-66Zm0 23.9-4.8 10.4h9.6l-4.8-10.4Z" fill="url(#gold)"/>
+  <rect x="94" y="159" width="44" height="4" rx="2" fill="#16847F"/>
+  <text x="196" y="112" fill="#FCFBF7" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="38" font-weight="750" letter-spacing="8">AVENTRA</text>
+  <text x="199" y="151" fill="#AEB9C8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" letter-spacing="3">GLOBAL FINANCIAL NETWORK</text>
+  <text x="64" y="225" fill="#F9F7F1" font-family="Georgia,serif" font-size="26">One network. Shared prosperity.</text>
+  <text x="64" y="257" fill="#AEB9C8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="14">Customer web · Mobile app · Enterprise portal · Shared API</text>
+  <circle cx="1081" cy="205" r="42" stroke="#D8B978" stroke-opacity=".2"/>
+  <circle cx="1081" cy="205" r="68" stroke="#D8B978" stroke-opacity=".12"/>
+  <circle cx="1081" cy="205" r="5" fill="#D8B978"/>
+</svg>
