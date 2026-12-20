@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ClipboardCheck, CreditCard, LifeBuoy, MapPin, ScrollText, UsersRound } from "lucide-react";
+import { ClipboardCheck, CreditCard, LifeBuoy, MapPin, ScrollText, ShieldCheck, UsersRound } from "lucide-react";
 import { currentUser } from "@/lib/api";
 import type { User } from "@/lib/types";
 
-type Summary = { users: number; active_users: number; active_partners: number; committees_pending_review: number; open_support_tickets: number; audit_events: number };
+type Summary = { users: number; active_users: number; active_partners: number; committees_pending_review: number; open_support_tickets: number; audit_events: number; demo_data_included?: boolean };
 
 export default function OperationsPage() {
   const [user, setUser] = useState<User | null>(null); const [authReady, setAuthReady] = useState(false); const [summary, setSummary] = useState<Summary | null>(null); const [error, setError] = useState("");
@@ -25,7 +25,7 @@ export default function OperationsPage() {
     { href: "/ops/audit", title: "Audit history", detail: "Review recorded admin decisions and account changes.", count: summary?.audit_events, countLabel: "recorded events", icon: ScrollText },
     { href: "/partner", title: "Regional overview", detail: "Review activity within a partner country and region scope.", count: undefined, countLabel: "partner view", icon: MapPin },
   ];
-  return <main className="content"><div className="page-head"><div><p className="eyebrow">AVENTRA OPERATIONS</p><h1>Operations overview</h1><p>Each operational area has its own workspace and screen.</p></div></div>{error && <div className="alert" role="alert">{error}</div>}<div className="grid"><Metric label="ACCOUNTS" value={summary?.users} detail={`${summary?.active_users ?? 0} active`} /><Metric label="LISTINGS TO REVIEW" value={summary?.committees_pending_review} detail="Submitted by organizers" /><Metric label="OPEN SUPPORT" value={summary?.open_support_tickets} detail="Customer cases" /><Metric label="ADMIN ACTIVITY" value={summary?.audit_events} detail="Recorded changes" /></div><section className="module-grid">{modules.map((module) => { const Icon = module.icon; return <Link className="module-card" href={module.href} key={module.href}><span className="module-icon"><Icon size={20} /></span><span className="module-copy"><strong>{module.title}</strong><small>{module.detail}</small><em>{module.count ?? "—"} {module.countLabel}</em></span><span className="module-arrow">↗</span></Link>; })}</section></main>;
+  return <main className="content"><div className="page-head"><div><p className="eyebrow">AVENTRA OPERATIONS</p><h1>Operations overview</h1><p>Each operational area has its own workspace and screen.</p></div></div>{summary?.demo_data_included && <div className="partner-preview-note" role="note"><ShieldCheck size={17}/><span><strong>Local sample data</strong>Counts and activity include demo accounts and sample workflow records.</span></div>}{error && <div className="alert" role="alert">{error}</div>}<div className="grid"><Metric label="ACCOUNTS" value={summary?.users} detail={`${summary?.active_users ?? 0} active`} /><Metric label="LISTINGS TO REVIEW" value={summary?.committees_pending_review} detail="Submitted by organizers" /><Metric label="OPEN SUPPORT" value={summary?.open_support_tickets} detail="Customer cases" /><Metric label="ADMIN ACTIVITY" value={summary?.audit_events} detail="Recorded changes" /></div><section className="module-grid">{modules.map((module) => { const Icon = module.icon; return <Link className="module-card" href={module.href} key={module.href}><span className="module-icon"><Icon size={20} /></span><span className="module-copy"><strong>{module.title}</strong><small>{module.detail}</small><em>{module.count ?? "—"} {module.countLabel}</em></span><span className="module-arrow">↗</span></Link>; })}</section></main>;
 }
 
 function Metric({ label, value, detail }: { label: string; value?: number; detail: string }) { return <div className="metric"><span>{label}</span><strong>{value ?? "—"}</strong><small>{detail}</small></div>; }

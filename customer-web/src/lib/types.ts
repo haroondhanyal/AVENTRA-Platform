@@ -30,6 +30,7 @@ export type Committee = {
   organizer_verified: boolean;
   terms: string;
   status: string;
+  demo_record?: boolean;
 };
 
 export type PageResult<T> = {
@@ -47,6 +48,7 @@ export type MembershipApplication = {
   status: string;
   message: string | null;
   created_at: number;
+  demo_record?: boolean;
 };
 
 export type SupportTicket = {
@@ -56,6 +58,7 @@ export type SupportTicket = {
   message: string;
   status: string;
   created_at: number;
+  demo_record?: boolean;
 };
 
 export type Notification = {
@@ -64,6 +67,7 @@ export type Notification = {
   message: string;
   created_at: number;
   read: boolean;
+  demo_record?: boolean;
 };
 
 export type NotificationPreferences = { in_app_enabled: boolean };
@@ -75,4 +79,5 @@ export type Payment = {
   status: string;
   created_at: number;
   reference: string | null;
+  demo_record?: boolean;
 };

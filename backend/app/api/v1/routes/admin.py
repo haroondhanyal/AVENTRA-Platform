@@ -34,7 +34,7 @@ def audit(data: dict[str, Any], actor: dict[str, Any], action: str, target: str)
 def admin_dashboard(
     context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
     store: Annotated[JsonStore, Depends(get_store)],
-) -> dict[str, int]:
+) -> dict[str, int | bool]:
     require(context[1], Permission.ADMIN_REVIEW)
     data = store.read()
     return {
@@ -44,6 +44,11 @@ def admin_dashboard(
         "committees_pending_review": sum(item.get("status") == "pending_review" for item in data.get("committees", [])),
         "open_support_tickets": sum(item.get("status") == "open" for item in data.get("support_tickets", [])),
         "audit_events": len(data.get("audit_events", [])),
+        "demo_data_included": any(
+            item.get("demo_record")
+            for key in ("committees", "applications", "support_tickets", "payments", "payouts")
+            for item in data.get(key, [])
+        ),
     }
 
 
@@ -299,7 +304,7 @@ def finance_payments(
     store: Annotated[JsonStore, Depends(get_store)],
 ) -> list[dict[str, Any]]:
     require(context[1], Permission.PAYMENT_READ)
-    return [{key: payment.get(key) for key in ("id", "reference", "currency", "amount", "status", "created_at")}
+    return [{key: payment.get(key) for key in ("id", "reference", "currency", "amount", "status", "created_at", "demo_record")}
             for payment in store.read().get("payments", [])]
 
 
@@ -363,4 +368,5 @@ def partner_summary(
         "pending_review": sum(item.get("status") == "pending_review" for item in committees),
         "membership_requests": sum(item.get("committee_id") in committee_ids for item in data.get("applications", [])),
         "financial_data_available": False,
+        "demo_data_included": any(item.get("demo_record") for item in committees),
     }

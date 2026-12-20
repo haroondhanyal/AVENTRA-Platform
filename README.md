@@ -114,7 +114,7 @@ Set `EXPO_PUBLIC_API_URL` to an API address reachable from your simulator or pho
 
 ### Local demo data
 
-From the backend terminal, run `python -m app.seed_demo` to add sample committee listings or `python -m app.seed_local_accounts` to create 150 local accounts. Demo sign-ins share `Admin@123`; these credentials and the JSON store are for local development only. The JSON file is not a production financial datastore.
+From the backend terminal, run `python -m app.seed_local_accounts` to create 150 local accounts, then run `python -m app.seed_demo` to add the detailed sample workflows used across both web portals: published/pending/draft committees, membership requests, support cases, notifications, payment/payout examples, ledger entries and audit history. Demo sign-ins share `Admin@123`; all sample activity is for local interface review only, not real financial activity. The JSON file is not a production financial datastore. See the [web portal UX review](docs/WEB-PORTALS-UX-REVIEW.md) for delivered features and remaining gaps.
 
 ## Quality and build commands
 

@@ -5,7 +5,7 @@ import type { Committee } from "@/lib/types";
 export function CommitteeCard({ committee }: { committee: Committee }) {
   return (
     <article className="committee-card">
-      <div className="committee-card-top"><span className="frequency-chip">{committee.frequency}</span><span className="location-label"><MapPin size={14} />{committee.location}</span></div>
+      <div className="committee-card-top"><span className="frequency-chip">{committee.frequency}</span>{committee.demo_record && <span className="demo-label">LOCAL SAMPLE</span>}<span className="location-label"><MapPin size={14} />{committee.location}</span></div>
       <h3><Link href={`/committees/${committee.id}`}>{committee.name}</Link></h3>
       <p className="committee-description">{committee.description}</p>
       <div className="committee-price"><strong>{committee.currency} {Number(committee.contribution_amount).toLocaleString()}</strong><span>/ {committee.frequency.toLowerCase()}</span></div>

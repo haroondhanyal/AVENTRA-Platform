@@ -1,0 +1,42 @@
+# AVENTRA Web Portals: Feature and UX Review
+
+Scope: customer web and enterprise web (organizer, admin and regional partner workspaces). Mobile app is out of scope for this review.
+
+## What is available
+
+### Customer portal
+
+- Public information, committee discovery, search filters and committee details.
+- Sign in, sign up, password recovery, profile onboarding and location selection.
+- Separate screens for memberships, payment records, payout records, notifications, support and account preferences.
+- Account appearance controls for accent, text size, density and reduced motion.
+- Local demo journey for a customer with two memberships, payment examples, payout schedule, notifications and support history.
+
+### Enterprise portal
+
+- Organizer dashboard, committee drafts, review status and membership request workflows.
+- Admin overview, committee review, account/role management, partner management, support queue, finance records, audit history and workspace settings.
+- Regional partner view with country/region scoped summaries and an admin preview selector.
+- Local sample listings in published, pending-review and draft states; sample accounts, applications, support cases, payments, payouts, notifications, ledger entries and audit events.
+
+## UX work applied in this pass
+
+- Connected customer payout information to the API with loading, retry, empty and populated states.
+- Added responsive payout cards that preserve date, reference, amount and status on narrow screens.
+- Marked seeded payments and payouts as local sample records in the customer and admin finance interfaces.
+- Fixed enterprise mobile list wrapping and gave icon-only navigation links accessible names and titles.
+- Added visible keyboard focus treatment for enterprise interactive controls.
+
+## Remaining feature gaps
+
+| Priority | Gap | Needed to deliver it |
+| --- | --- | --- |
+| High | MFA/passkeys, recovery codes and trusted-session management | Authentication provider/API, secure enrollment, recovery and revocation rules |
+| High | Live collection and payout flows, reconciliation and downloadable receipts | Approved payment provider, verified webhooks, ledger/reconciliation jobs and operational controls |
+| High | Email and push notifications with category-level preferences | Delivery providers, unsubscribe/consent policy and preference endpoints |
+| Medium | Real-time admin alerts and queue filters/bulk review | Notification channel, server filtering and audited bulk-action API |
+| Medium | Shared appearance settings across devices and organization branding | User/tenant preference endpoints and organization-level authorization |
+| Medium | Formal accessibility audit for contrast, screen readers and keyboard-only flows | Browser/device matrix and manual assistive-technology review |
+| Later | Admin saved views, richer reports and export beyond finance | Requirements, access rules and audited export endpoints |
+
+Demo records are for local interface review only. They are not real offers, balances, successful transfers or production activity. Provider-dependent work is intentionally called out instead of represented as live functionality.

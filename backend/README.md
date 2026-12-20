@@ -23,13 +23,13 @@ In VS Code, choose **Python: Select Interpreter** and select `backend/.venv`.
 
 The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Liveness is `GET /api/v1/health/live`; readiness is `GET /api/v1/health/ready`. The JSON store is created at `data/aventra.json` on its first write or readiness request.
 
-To add sample committees for trying customer discovery and join requests, run this in another backend terminal:
+To add detailed sample records for customer, organizer, partner and admin workflows, run this in another backend terminal:
 
 ```bash
 python -m app.seed_demo
 ```
 
-The command only works when `APP_ENV` is `local` or `development`, adds only missing examples, and leaves existing records unchanged. Do not use demo records as real financial offers.
+The command only works when `APP_ENV` is `local` or `development`. It adds missing sample committees, membership requests, support tickets, notifications, payment/payout examples, audit events and ledger entries. Its fixed `demo-*` records can be refreshed safely; user-created UUID records are left unchanged. Demo financial records are for interface review only, not real offers, balances or transfers.
 
 To create the 150 idempotent local sign-in accounts:
 
