@@ -75,7 +75,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] In-app notification visibility preference is saved through the API and available in customer web/mobile settings
 - [ ] Push registration/email delivery need approved providers; queued push/email preferences are not implemented
 - [ ] Document/receipt upload and payment processing need approved storage/payment providers
-- [ ] Persistent mobile offline read cache needs a local file-storage dependency that is not installed in this workspace; offline writes are deliberately not queued and fail visibly to avoid stale financial actions
+- [x] Mobile caches up to 20 small public committee search/detail responses for up to seven days; cached views are labeled stale/offline and writes are never queued
 - [x] TypeScript check and Android/iOS JavaScript bundle export pass
 - [x] Verify native Android arm64-v8a debug build with JDK 17; `assembleDebug` completed successfully and generated `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (75 MB)
 - [ ] Verify native iOS build; installed Xcode/CoreSimulator versions are incompatible in this environment
@@ -94,19 +94,21 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] Keep customer discovery limited to published committees; pending submissions remain private
 - [ ] Live collection reconciliation, payout processing and financial reporting belong to Phase 7 and require approved providers
 - [x] Admin and regional partner MVP delivered under Phase 6
-- [ ] Staff management, document verification, communication threads and disputes need separate product/API scope
+- [ ] Staff invitations and multi-staff organization membership need explicit ownership rules and email delivery
 - [x] Organizer portal lint and production build pass
 
 ## Phase 6 — Admin and regional partner MVP (local implementation complete; broader operations pending)
 
 - [x] Admin-only dashboard, listing review queue and publish/request-changes/reject decisions
 - [x] Admin-only account listing and suspend/restore API with active session revocation
+- [x] Admin portal can assign one local customer/organizer/admin/partner role, scope partner country/region, and records changes in audit history
 - [x] Admin support queue read access and append-only administrative action records
 - [x] Support case status transitions and private staff notes; customer responses omit internal notes
 - [x] Region-scoped partner summary for assigned country/region with no customer payment details
 - [x] Role checks run in the central API; admin/partner roles can only be assigned through a local/development command
 - [x] Enterprise web admin review desk, financial activity summary and partner overview screens
-- [ ] Staff invitations, granular policy editor, KYC/document review, disputes and complete 253-screen enterprise inventory
+- [ ] Staff invitations, granular permissions, KYC/document review and a formal dispute lifecycle need approved business/security rules
+- [ ] The remaining 253 named enterprise screen/report inventory is broader enterprise scope beyond these local MVP workspaces
 - [ ] Production identity verification, audit retention and security review
 
 ## Phase 7 — Payment operations and reporting (read-only local MVP; money movement blocked)

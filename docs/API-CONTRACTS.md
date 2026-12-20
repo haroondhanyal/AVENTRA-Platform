@@ -53,6 +53,7 @@ Foundation and authentication endpoints now implemented:
 | `POST /api/v1/admin/committees/{id}/decision` | Publish, request changes or reject a pending committee; writes an audit event | Admin bearer token |
 | `GET /api/v1/admin/users` | Search account status and assigned roles | Admin bearer token |
 | `PATCH /api/v1/admin/users/{id}/status` | Suspend/restore an account; suspension revokes its sessions | Admin bearer token |
+| `PATCH /api/v1/admin/users/{id}/roles` | Assign local roles and (for partner role) a country/region scope; changes are audited | Admin bearer token |
 | `GET /api/v1/admin/support` | Read support queue | Admin bearer token |
 | `PATCH /api/v1/admin/support/{id}` | Update support case status and add a private staff note | Admin bearer token |
 | `GET /api/v1/admin/audit` | Read admin action history | Admin bearer token |

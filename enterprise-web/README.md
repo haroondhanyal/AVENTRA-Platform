@@ -18,7 +18,7 @@ Open `http://localhost:3001`. If the API runs elsewhere, set `AVENTRA_API_URL` i
 ## Available workspaces
 
 - **Organizer:** `/workspace` — manage own drafts, committee requests and profile.
-- **Admin:** `/ops` — review committee listings; `/ops/users` to suspend/restore accounts; `/ops/support` to manage support case statuses and private staff notes; `/ops/finance` for read-only payment summaries and CSV export.
+- **Admin:** `/ops` — review committee listings; `/ops/users` to suspend/restore accounts and assign local customer/organizer/admin/region-scoped partner roles; `/ops/support` to manage support case statuses and private staff notes; `/ops/finance` for read-only payment summaries and CSV export.
 - **Regional partner:** `/partner` — read counts for the country and region assigned to that account.
 
 Create an organizer account from `/signup`, then sign in at `/login`. Admin and partner roles can only be assigned to existing users from a local/development backend process; see [the backend setup guide](../backend/README.md). Committee setup stores contribution due day and collection cutoff separately from payout order. Customers only see published committees. Live collection/payouts, KYC, staff invitations and broad BI need approved providers and additional product scope.

@@ -30,7 +30,10 @@ export type Committee = {
   organizer_verified: boolean;
   terms: string;
   status: string;
+  offline_cache?: boolean;
 };
+
+export type PageResult<T> = { items: T[]; total: number; offline_cache?: boolean };
 
 export type Application = {
   id: string;

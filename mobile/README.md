@@ -24,4 +24,6 @@ Press `a` for an Android emulator or `i` for an iOS simulator. Set `EXPO_PUBLIC_
 
 The app's Expo Router scheme is `aventra://`; route links can open app screens when the app is installed. Push registration and delivery need an approved push provider and are not enabled yet.
 
+When offline, the app may show up to 20 recently viewed public committee searches/details saved on the device for up to seven days. Cached views are labeled as possibly out of date. Membership, support and financial writes require an active connection and are never queued for later replay.
+
 The app never marks a payment complete or collects money itself. Payment initiation/receipt uploads and push delivery need approved providers. Build versions are pinned to Expo SDK 58 and its supported React Native versions; see the [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/).

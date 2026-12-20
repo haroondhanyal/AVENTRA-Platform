@@ -4,10 +4,9 @@ import { Pressable, Text, View } from "react-native";
 import { api } from "../../src/api";
 import { Card, commonStyles, Empty, ErrorText, Field, Heading, Screen } from "../../src/components/ui";
 import { SelectField } from "../../src/components/select-field";
-import { Committee } from "../../src/types";
+import { Committee, PageResult } from "../../src/types";
 import { theme } from "../../src/theme";
 
-type PageResult<T> = { items: T[]; total: number };
 const frequencies = [{ id: "", name: "Any frequency", type: "frequency" }, ...["Weekly", "Bi-weekly", "Monthly"].map((name) => ({ id: name, name, type: "frequency" }))];
 
 export default function DiscoverScreen() {
@@ -22,6 +21,7 @@ export default function DiscoverScreen() {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [showingOfflineCache, setShowingOfflineCache] = useState(false);
 
   async function load() {
     setLoading(true); setError("");
@@ -41,7 +41,7 @@ export default function DiscoverScreen() {
     if (availableOnly) params.set("available_only", "true");
     try {
       const result = await api<PageResult<Committee>>(`committees?${params.toString()}`);
-      setItems(result.items); setTotal(result.total);
+      setItems(result.items); setTotal(result.total); setShowingOfflineCache(Boolean(result.offline_cache));
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not load committees."); }
     finally { setLoading(false); }
   }
@@ -49,7 +49,7 @@ export default function DiscoverScreen() {
   async function clearFilters() {
     setSearch(""); setLocation(""); setFrequency(""); setMinAmount(""); setMaxAmount(""); setMinDuration(""); setAvailableOnly(false);
     setLoading(true); setError("");
-    try { const result = await api<PageResult<Committee>>("committees"); setItems(result.items); setTotal(result.total); }
+    try { const result = await api<PageResult<Committee>>("committees"); setItems(result.items); setTotal(result.total); setShowingOfflineCache(Boolean(result.offline_cache)); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not load committees."); }
     finally { setLoading(false); }
   }
@@ -72,6 +72,7 @@ export default function DiscoverScreen() {
       <Pressable accessibilityRole="button" onPress={() => void clearFilters()}><Text style={{ color: theme.teal, fontSize: 12, fontWeight: "700", textAlign: "center" }}>Clear filters</Text></Pressable>
     </Card>
     <Heading eyebrow="Published listings" title={`${total} ${total === 1 ? "circle" : "circles"} found`} />
+    {showingOfflineCache ? <Card><Text style={{ color: theme.navy, fontSize: 12, fontWeight: "700" }}>Offline saved results</Text><Text style={commonStyles.cardBody}>These public listings were saved on this device and may be out of date. Refresh when you are back online.</Text></Card> : null}
     {error ? <><ErrorText>{error}</ErrorText><Text onPress={() => void load()} style={{ color: theme.teal, fontWeight: "700" }}>Try again →</Text></> : null}
     {!loading && !error && !items.length ? <Empty title="No committees match yet" message="Change a filter or check again later for published listings." /> : null}
     {items.map((item) => <Card key={item.id}><View style={{ alignItems: "center", flexDirection: "row", justifyContent: "space-between" }}><Text style={commonStyles.status}>{item.frequency}</Text><Text style={{ color: theme.muted, fontSize: 11 }}>{item.location}</Text></View><Text style={commonStyles.cardTitle}>{item.name}</Text><Text numberOfLines={3} style={commonStyles.cardBody}>{item.description}</Text><Text style={{ color: theme.navy, fontSize: 15, fontWeight: "700", marginTop: 4 }}>{item.currency} {Number(item.contribution_amount).toLocaleString()} <Text style={{ color: theme.muted, fontSize: 11, fontWeight: "400" }}>per cycle · {item.duration} cycles</Text></Text><Text style={{ color: theme.muted, fontSize: 11 }}>{item.available_seats} places · Organizer {item.organizer_verified ? "verified" : "not verified"}</Text><Link href={{ pathname: "/committee/[id]", params: { id: item.id } }} style={{ color: theme.teal, fontSize: 13, fontWeight: "700", marginTop: 6 }}>Review details →</Link></Card>)}

@@ -1,4 +1,5 @@
 import * as SecureStore from "expo-secure-store";
+import { readPublicCache, writePublicCache } from "./offline-cache";
 
 const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const ACCESS_KEY = "aventra_access";
@@ -44,13 +45,24 @@ export async function signUp(email: string, password: string, display_name: stri
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const call = async (token: string | null) => fetch(`${API_URL}/api/v1/${path.replace(/^\//, "")}`, {
+  const normalizedPath = path.replace(/^\//, "");
+  const publicRead = (init.method ?? "GET").toUpperCase() === "GET" && /^committees(?:\?.*|\/[^/?]+)?$/.test(normalizedPath);
+  const call = async (token: string | null) => fetch(`${API_URL}/api/v1/${normalizedPath}`, {
     ...init,
     headers: { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers },
   });
 
   let access = await SecureStore.getItemAsync(ACCESS_KEY);
-  let response = await call(access);
+  let response: Response;
+  try {
+    response = await call(access);
+  } catch (reason) {
+    if (publicRead) {
+      const cached = await readPublicCache<T>(normalizedPath);
+      if (cached !== null && typeof cached === "object") return { ...cached, offline_cache: true } as T;
+    }
+    throw reason;
+  }
   if (response.status === 401) {
     const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
     if (refreshToken) {
@@ -71,7 +83,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(result?.detail ?? result?.error?.message ?? "Could not connect to AVENTRA API.", response.status);
   }
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const result = await response.json() as T;
+  if (publicRead) await writePublicCache(normalizedPath, result);
+  return result;
 }
 
 export async function logout() {

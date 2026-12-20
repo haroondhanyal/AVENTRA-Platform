@@ -8,7 +8,7 @@ from io import StringIO
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.api.v1.routes.auth import get_authenticated_context
 from app.identity.permissions import Permission, role_has_permission
@@ -99,12 +99,25 @@ def admin_users(
         normalized = query.casefold().strip()
         users = [user for user in users if normalized in user.get("email", "").casefold()
                  or normalized in (user.get("display_name") or "").casefold()]
-    return [{key: user.get(key) for key in ("id", "email", "display_name", "status", "roles", "country_code", "city", "created_at")}
+    return [{key: user.get(key) for key in ("id", "email", "display_name", "status", "roles", "country_code", "city", "partner_country_code", "partner_region", "created_at")}
             for user in users]
 
 
 class AccountStatus(BaseModel):
     status: Literal["active", "suspended"]
+
+
+class AccountRoles(BaseModel):
+    roles: list[Literal["customer", "organizer", "admin", "partner"]] = Field(min_length=1, max_length=4)
+    partner_country_code: str | None = Field(default=None, min_length=2, max_length=2)
+    partner_region: str | None = Field(default=None, min_length=2, max_length=100)
+
+    @field_validator("roles")
+    @classmethod
+    def unique_roles(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("Choose each role once")
+        return value
 
 
 @router.patch("/users/{user_id}/status")
@@ -130,6 +143,44 @@ def update_user_status(
                     session["revoked_at"] = now
         audit(data, context[1], f"user.{payload.status}", user_id)
         return {"id": user_id, "status": user["status"]}
+
+    return store.update(update)
+
+
+@router.patch("/users/{user_id}/roles")
+def update_user_roles(
+    user_id: str,
+    payload: AccountRoles,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    require(context[1], Permission.USER_MANAGE)
+    if user_id == context[1]["id"] and "admin" not in payload.roles:
+        raise HTTPException(status_code=409, detail="You cannot remove your own admin role")
+    if "partner" in payload.roles and not (payload.partner_country_code and payload.partner_region):
+        raise HTTPException(status_code=422, detail="Partner access requires an assigned country and region")
+
+    def update(data: dict[str, Any]) -> dict[str, Any]:
+        user = next((row for row in data.get("users", []) if row.get("id") == user_id), None)
+        if user is None:
+            raise HTTPException(status_code=404, detail="Account was not found")
+        if "admin" in user.get("roles", []) and "admin" not in payload.roles:
+            remaining_admins = [row for row in data.get("users", [])
+                                if row.get("id") != user_id and row.get("status") == "active"
+                                and "admin" in row.get("roles", [])]
+            if not remaining_admins:
+                raise HTTPException(status_code=409, detail="Keep at least one active admin account")
+        user["roles"] = payload.roles
+        if "partner" in payload.roles:
+            user["partner_country_code"] = payload.partner_country_code.upper()
+            user["partner_region"] = payload.partner_region.strip()
+        else:
+            user.pop("partner_country_code", None)
+            user.pop("partner_region", None)
+        audit(data, context[1], "user.roles_updated", user_id)
+        return {"id": user_id, "roles": user["roles"],
+                "partner_country_code": user.get("partner_country_code"),
+                "partner_region": user.get("partner_region")}
 
     return store.update(update)
 
