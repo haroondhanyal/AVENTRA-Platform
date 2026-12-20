@@ -27,6 +27,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("aventra-customer-appearance");
+      if (saved) {
+        const prefs = JSON.parse(saved) as Record<string, unknown>;
+        const root = document.documentElement;
+        if (["teal", "blue", "violet"].includes(String(prefs.accent))) root.dataset.aventraAccent = String(prefs.accent);
+        if (["comfortable", "compact"].includes(String(prefs.density))) root.dataset.aventraDensity = String(prefs.density);
+        if (["standard", "large"].includes(String(prefs.text))) root.dataset.aventraText = String(prefs.text);
+        if (typeof prefs.reduceMotion === "boolean") root.dataset.aventraReduceMotion = String(prefs.reduceMotion);
+      }
+    } catch { /* Appearance preferences are optional. */ }
     currentUser<User>().then(async (result) => {
       if (!result) {
         const refreshed = await fetch("/api/session/refresh", { method: "POST" });

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
-import { ClipboardCheck, CreditCard, LayoutDashboard, LifeBuoy, LogOut, MapPin, ScrollText, UsersRound, UserRoundCog } from "lucide-react";
+import { ClipboardCheck, CreditCard, LayoutDashboard, LifeBuoy, LogOut, MapPin, ScrollText, Settings2, UsersRound, UserRoundCog } from "lucide-react";
 import { currentUser } from "@/lib/api";
 import type { User } from "@/lib/types";
 
@@ -16,6 +16,7 @@ const adminLinks = [
   { href: "/ops/support", label: "Support cases", icon: LifeBuoy },
   { href: "/ops/finance", label: "Finance records", icon: CreditCard },
   { href: "/ops/audit", label: "Audit history", icon: ScrollText },
+  { href: "/ops/settings", label: "Settings", icon: Settings2 },
   { href: "/partner", label: "Regional overview", icon: MapPin },
 ];
 
@@ -28,6 +29,17 @@ export function OperationsShell({ children, audience }: { children: ReactNode; a
   const links = audience === "admin" ? adminLinks : [{ href: "/partner", label: "Regional overview", icon: MapPin }];
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("aventra-admin-appearance");
+      if (saved) {
+        const prefs = JSON.parse(saved) as Record<string, unknown>;
+        const root = document.documentElement;
+        if (["teal", "blue", "violet"].includes(String(prefs.accent))) root.dataset.aventraAccent = String(prefs.accent);
+        if (["comfortable", "compact"].includes(String(prefs.density))) root.dataset.aventraDensity = String(prefs.density);
+        if (["standard", "large"].includes(String(prefs.text))) root.dataset.aventraText = String(prefs.text);
+        if (typeof prefs.reduceMotion === "boolean") root.dataset.aventraReduceMotion = String(prefs.reduceMotion);
+      }
+    } catch { /* Appearance preferences are optional. */ }
     currentUser().then((account) => {
       if (!account) router.replace("/login");
       else if (audience === "admin" && !account.roles.includes("admin")) router.replace(account.roles.includes("partner") ? "/partner" : "/workspace");
