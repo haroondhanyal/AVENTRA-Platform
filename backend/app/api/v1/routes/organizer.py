@@ -19,6 +19,8 @@ class CommitteeRequest(BaseModel):
     name: str = Field(min_length=3, max_length=120)
     description: str = Field(min_length=20, max_length=3000)
     location: str = Field(min_length=2, max_length=120)
+    country_code: str = Field(default="PK", min_length=2, max_length=2)
+    region: str = Field(default="", max_length=120)
     contribution_amount: str = Field(min_length=1, max_length=20)
     currency: str = Field(min_length=3, max_length=3)
     frequency: Literal["Weekly", "Bi-weekly", "Monthly"]
@@ -29,6 +31,19 @@ class CommitteeRequest(BaseModel):
     collection_cutoff_day: int = Field(default=5, ge=1, le=28)
     payout_order: Literal["organizer_defined", "rotation", "random"] = "organizer_defined"
     terms: str = Field(min_length=20, max_length=4000)
+
+    @field_validator("country_code")
+    @classmethod
+    def normalize_country_code(cls, value: str) -> str:
+        code = value.strip().upper()
+        if not re.fullmatch(r"[A-Z]{2}", code):
+            raise ValueError("Choose a valid two-letter country code")
+        return code
+
+    @field_validator("region")
+    @classmethod
+    def clean_region(cls, value: str) -> str:
+        return value.strip()
 
     @field_validator("collection_cutoff_day")
     @classmethod
@@ -188,8 +203,8 @@ def create_committee(
     committee = payload.model_dump() | {
         "id": str(uuid.uuid4()),
         "organizer_id": organizer["id"],
-        "country_code": organizer.get("country_code"),
-        "region": organizer.get("province"),
+        "country_code": payload.country_code,
+        "region": payload.region or organizer.get("province"),
         "organizer_name": organizer.get("display_name") or "Organizer",
         "organizer_verified": organizer.get("organizer_verified", False),
         "available_seats": payload.member_capacity,
@@ -295,7 +310,17 @@ def decide_application(
         application["status"] = payload.status
         application["updated_at"] = int(time.time())
         committee["available_seats"] = max(0, committee["member_capacity"] - accepted_count - (payload.status == "accepted"))
-        return application
+        applicant = next((user for user in data.get("users", []) if user.get("id") == application.get("user_id")), {})
+        decision_text = "accepted" if payload.status == "accepted" else "declined"
+        data.setdefault("notifications", []).append({
+            "id": str(uuid.uuid4()),
+            "user_id": application["user_id"],
+            "title": f"Membership request {decision_text}",
+            "message": f"Your request to join {committee['name']} was {decision_text} by the organizer.",
+            "created_at": application["updated_at"],
+            "read": False,
+        })
+        return application | {"applicant_name": applicant.get("display_name") or "AVENTRA member"}
 
     return store.update(decide)
 

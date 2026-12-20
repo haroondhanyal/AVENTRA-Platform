@@ -19,6 +19,14 @@ Scope: customer web and enterprise web (organizer, admin and regional partner wo
 - Regional partner view with country/region scoped summaries and an admin preview selector.
 - Local sample listings in published, pending-review and draft states; sample accounts, applications, support cases, payments, payouts, notifications, ledger entries and audit events.
 
+### Committee journey
+
+1. Organizers create a listing and choose its host country, region and city; each listing is reviewed before publication.
+2. Customers search published listings by keyword, country, city/area and contribution frequency, then review the schedule, capacity, organizer and terms.
+3. A signed-in customer can send one membership request per committee and follow its pending, accepted or declined state in **My committees**.
+4. The owning organizer reviews requests in the applications workspace. New requests notify the organizer; decisions notify the customer.
+5. Admins review listings before they become discoverable. Local demos include clearly marked country examples to exercise global filters without implying real organizers or financial offers.
+
 ## UX work applied in this pass
 
 - Connected customer payout information to the API with loading, retry, empty and populated states.
@@ -28,6 +36,9 @@ Scope: customer web and enterprise web (organizer, admin and regional partner wo
 - Marked seeded payments and payouts as local sample records in the customer and admin finance interfaces.
 - Fixed enterprise mobile list wrapping and gave icon-only navigation links accessible names and titles.
 - Added visible keyboard focus treatment for enterprise interactive controls.
+- Added global country filtering to committee discovery and country/region fields to organizer listings; keyword search also checks city and region.
+- Connected membership request and organizer decision actions to in-app notifications, and added a direct link from successful requests to customer tracking.
+- Expanded local demo discovery beyond Pakistan with clearly marked sample listings across eight countries.
 
 ## Remaining feature gaps
 

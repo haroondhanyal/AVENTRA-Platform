@@ -96,6 +96,32 @@ def _demo_records(data: dict[str, Any], now: int) -> dict[str, list[dict[str, An
         },
     ]
 
+    # Clearly marked local examples make country discovery useful before real
+    # organizers have published listings in more regions.
+    international_samples = [
+        ("gb", "GB", "London, England", "England", "GBP", "London Monthly Circle", "180.00"),
+        ("ae", "AE", "Dubai, Dubai", "Dubai", "AED", "Dubai Community Circle", "750.00"),
+        ("ca", "CA", "Toronto, Ontario", "Ontario", "CAD", "Toronto Neighbourhood Circle", "220.00"),
+        ("us", "US", "New York, New York", "New York", "USD", "New York Shared Goals Circle", "160.00"),
+        ("in", "IN", "Mumbai, Maharashtra", "Maharashtra", "INR", "Mumbai Monthly Circle", "6000.00"),
+        ("bd", "BD", "Dhaka, Dhaka Division", "Dhaka Division", "BDT", "Dhaka Community Circle", "4500.00"),
+        ("ng", "NG", "Lagos, Lagos State", "Lagos State", "NGN", "Lagos Savings Circle", "85000.00"),
+        ("au", "AU", "Sydney, New South Wales", "New South Wales", "AUD", "Sydney Shared Progress Circle", "210.00"),
+    ]
+    for slug, country_code, location, region, currency, name, amount in international_samples:
+        committees.append({
+            "id": f"demo-{slug}-monthly-12", "name": name,
+            "description": f"A local demonstration listing for {location}. Compare the schedule, contribution and terms before sending a membership request.",
+            "location": location, "country_code": country_code, "region": region,
+            "contribution_amount": amount, "currency": currency, "frequency": "Monthly",
+            "duration": 12, "member_capacity": 12, "available_seats": 9,
+            "start_date": "2027-03-01", "contribution_due_day": 5, "collection_cutoff_day": 10,
+            "payout_order": "rotation", "organizer_id": organizer_id,
+            "organizer_name": f"{organizer_name} · Local demo host", "organizer_verified": False,
+            "terms": DEMO_TERMS, "status": "published",
+            "created_at": now - 86400 * 2, "updated_at": now - 86400,
+        })
+
     applications = [
         {"id": "demo-app-haroon-monthly", "committee_id": "demo-pk-monthly-12", "committee_name": "Community Monthly Circle", "user_id": customer_id, "status": "accepted", "message": "I reviewed the contribution schedule and would like to join.", "created_at": now - 86400 * 5, "updated_at": now - 86400 * 3},
         {"id": "demo-app-haroon-weekly", "committee_id": "demo-pk-weekly-8", "committee_name": "Neighborhood Weekly Circle", "user_id": customer_id, "status": "pending", "message": "Please share the next steps for membership review.", "created_at": now - 3600 * 17},
@@ -103,6 +129,7 @@ def _demo_records(data: dict[str, Any], now: int) -> dict[str, list[dict[str, An
         {"id": "demo-app-sarah-family", "committee_id": "demo-pk-family-6", "committee_name": "Family Goals Circle", "user_id": customer_two_id, "status": "pending", "message": "Please consider my membership request.", "created_at": now - 3600 * 11},
         {"id": "demo-app-customer3-weekly", "committee_id": "demo-pk-weekly-8", "committee_name": "Neighborhood Weekly Circle", "user_id": users["haroon2@test.com"]["id"], "status": "accepted", "message": "I have checked the terms and calendar.", "created_at": now - 86400 * 3, "updated_at": now - 86400},
         {"id": "demo-app-customer4-family", "committee_id": "demo-pk-family-6", "committee_name": "Family Goals Circle", "user_id": users["haroon.sarahkhan2@test.com"]["id"], "status": "rejected", "message": "Interested in the published schedule.", "created_at": now - 86400 * 2, "updated_at": now - 3600 * 8},
+        {"id": "demo-app-haroon-london", "committee_id": "demo-gb-monthly-12", "committee_name": "London Monthly Circle", "user_id": customer_id, "status": "pending", "message": "I would like to learn more about the schedule.", "created_at": now - 3600 * 3},
     ]
 
     support_tickets = [

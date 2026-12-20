@@ -614,6 +614,10 @@ th:first-child, td:first-child { padding-left: 20px; }
   .values-layout { gap: 45px; }
   .dashboard-content { padding-right: 25px; padding-left: 25px; }
   .quick-actions { grid-template-columns: 1fr; }
+  .search-panel { grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 24px; padding: 9px; }
+  .search-panel label { min-height: 56px; padding: 7px 9px; border-right: 0; }
+  .search-panel label:nth-child(odd) { border-right: 1px solid #eeede8; }
+  .search-panel .button { grid-column: 1/-1; margin: 5px 0 0; }
 }
 
 @media (max-width: 760px) {
@@ -836,3 +840,9 @@ html[data-aventra-reduce-motion="true"] *, html[data-aventra-reduce-motion="true
 .status-scheduled { background: #f7f1e2; color: #9b7e3e; }
 .status-completed { background: #eaf4ed; color: #4b805e; }
 @media (max-width: 620px) { .payout-item { grid-template-columns: 36px minmax(0,1fr) auto; gap: 9px; } .payout-amount { grid-column: 2; grid-row: 2; } .payout-item > .status-pill { grid-column: 3; grid-row: 1; } }
+
+.results-pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 2rem; }
+.results-pagination > span { color: var(--muted, #687588); font-weight: 650; }
+.results-pagination .button { display: inline-flex; align-items: center; gap: .55rem; }
+.results-pagination .button:disabled { opacity: .48; cursor: not-allowed; }
+@media (max-width: 520px) { .results-pagination { gap: .6rem; } .results-pagination .button { padding-inline: .8rem; } }

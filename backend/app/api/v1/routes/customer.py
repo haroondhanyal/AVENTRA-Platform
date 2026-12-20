@@ -43,6 +43,7 @@ def list_committees(
     store: Annotated[JsonStore, Depends(get_store)],
     query: str | None = Query(default=None, max_length=100),
     location: str | None = Query(default=None, max_length=100),
+    country_code: str | None = Query(default=None, min_length=2, max_length=2),
     frequency: str | None = Query(default=None, max_length=40),
     min_amount: Annotated[Decimal | None, Query(ge=0)] = None,
     max_amount: Annotated[Decimal | None, Query(ge=0)] = None,
@@ -54,6 +55,9 @@ def list_committees(
 ) -> dict[str, Any]:
     data = customer_data(store)
     committees = [item for item in data["committees"] if item.get("status") == "published"]
+    if country_code:
+        selected_country = country_code.strip().upper()
+        committees = [item for item in committees if item.get("country_code", "PK").upper() == selected_country]
     if query:
         normalized = query.strip().casefold()
         committees = [
@@ -61,6 +65,8 @@ def list_committees(
             for item in committees
             if normalized in item.get("name", "").casefold()
             or normalized in item.get("description", "").casefold()
+            or normalized in item.get("location", "").casefold()
+            or normalized in item.get("region", "").casefold()
         ]
     if location:
         normalized_location = location.strip().casefold()
@@ -177,6 +183,14 @@ def apply_to_committee(
             "created_at": now,
         }
         data["applications"].append(application)
+        data.setdefault("notifications", []).append({
+            "id": str(uuid.uuid4()),
+            "user_id": committee["organizer_id"],
+            "title": "New membership request",
+            "message": f"{context[1].get('display_name') or 'A member'} requested to join {committee['name']}.",
+            "created_at": now,
+            "read": False,
+        })
         return application
 
     return store.update(submit)

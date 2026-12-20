@@ -12,7 +12,7 @@
 
 <p align="center"><a href="#product-overview">Overview</a> · <a href="#applications-and-screens">Screens</a> · <a href="#branch-map">Branches</a> · <a href="#run-locally">Run locally</a> · <a href="docs/API-CONTRACTS.md">API</a></p>
 
-AVENTRA brings community savings committees into one connected network. Customers discover committees and follow their memberships, organizers manage listings and requests, and authorized staff have dedicated operations workspaces.
+AVENTRA brings community savings committees into one connected network. Customers search published committees by country and city, compare their schedules and terms, request membership and track decisions. Organizers choose where a committee is hosted, submit it for review and manage incoming requests. Authorized staff review listings and operate dedicated workspaces.
 
 ## Product overview
 

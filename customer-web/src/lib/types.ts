@@ -19,6 +19,8 @@ export type Committee = {
   name: string;
   description: string;
   location: string;
+  country_code?: string;
+  region?: string;
   contribution_amount: string;
   currency: string;
   frequency: string;
