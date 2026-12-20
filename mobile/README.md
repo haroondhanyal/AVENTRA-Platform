@@ -1,5 +1,7 @@
 # Customer Mobile App
 
+Work on Android and iOS customer screens in the `mobile` branch. The app is a separate React Native/Expo Router project, not a wrapper around either web portal. API and identity changes remain owned by `backend`.
+
 Separate Android/iOS React Native app using Expo Router. Screens live in `app/`; shared API, session and UI code lives in `src/`.
 
 ## Run locally
@@ -27,3 +29,12 @@ The app's Expo Router scheme is `aventra://`; route links can open app screens w
 When offline, the app may show up to 20 recently viewed public committee searches/details saved on the device for up to seven days. Cached views are labeled as possibly out of date. Membership, support and financial writes require an active connection and are never queued for later replay.
 
 The app never marks a payment complete or collects money itself. Payment initiation/receipt uploads and push delivery need approved providers. Build versions are pinned to Expo SDK 58 and its supported React Native versions; see the [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/).
+
+## Common commands
+
+```bash
+npm start
+npm run typecheck
+```
+
+See [`docs/BRANCHING-STRATEGY.md`](../docs/BRANCHING-STRATEGY.md) for how this branch integrates with the shared API and web portal branches. Do not commit `.env`, native build folders, signing keys, or device credentials.
