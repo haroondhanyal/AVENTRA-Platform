@@ -1,6 +1,7 @@
 """Local admin and country-partner operations for the Phase 6 MVP."""
 
 import csv
+import re
 import time
 import uuid
 from decimal import Decimal, InvalidOperation
@@ -11,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
 
 from app.api.v1.routes.auth import get_authenticated_context
+from app.core.locations import COUNTRIES, LOCATIONS
 from app.identity.permissions import Permission, role_has_permission
 from app.storage.json_store import JsonStore, get_store
 
@@ -99,18 +101,23 @@ def admin_users(
         normalized = query.casefold().strip()
         users = [user for user in users if normalized in user.get("email", "").casefold()
                  or normalized in (user.get("display_name") or "").casefold()]
-    return [{key: user.get(key) for key in ("id", "email", "display_name", "status", "roles", "country_code", "city", "partner_country_code", "partner_region", "created_at")}
+    return [{key: user.get(key) for key in ("id", "email", "phone_number", "display_name", "status", "roles", "country_code", "province", "city", "partner_country_code", "partner_region", "created_at")}
             for user in users]
 
 
 class AccountStatus(BaseModel):
-    status: Literal["active", "suspended"]
+    status: Literal["active", "suspended", "removed"]
 
 
 class AccountRoles(BaseModel):
     roles: list[Literal["customer", "organizer", "admin", "partner"]] = Field(min_length=1, max_length=4)
     partner_country_code: str | None = Field(default=None, min_length=2, max_length=2)
     partner_region: str | None = Field(default=None, min_length=2, max_length=100)
+    display_name: str | None = Field(default=None, min_length=2, max_length=160)
+    phone_number: str | None = Field(default=None, min_length=8, max_length=16)
+    country_code: str | None = Field(default=None, min_length=2, max_length=2)
+    province: str | None = Field(default=None, min_length=2, max_length=100)
+    city: str | None = Field(default=None, min_length=2, max_length=100)
 
     @field_validator("roles")
     @classmethod
@@ -136,7 +143,7 @@ def update_user_status(
         if user is None:
             raise HTTPException(status_code=404, detail="Account was not found")
         user["status"] = payload.status
-        if payload.status == "suspended":
+        if payload.status != "active":
             now = int(time.time())
             for session in data.get("sessions", []):
                 if session.get("user_id") == user_id:
@@ -159,7 +166,10 @@ def update_user_roles(
         raise HTTPException(status_code=409, detail="You cannot remove your own admin role")
     if "partner" in payload.roles and not (payload.partner_country_code and payload.partner_region):
         raise HTTPException(status_code=422, detail="Partner access requires an assigned country and region")
-
+    if payload.phone_number and not re.fullmatch(r"\+[1-9]\d{7,14}", payload.phone_number):
+        raise HTTPException(status_code=422, detail="Enter a valid international phone number, such as +923001234567")
+    if payload.country_code and not re.fullmatch(r"[A-Za-z]{2}", payload.country_code):
+        raise HTTPException(status_code=422, detail="Choose a country from the country list")
     def update(data: dict[str, Any]) -> dict[str, Any]:
         user = next((row for row in data.get("users", []) if row.get("id") == user_id), None)
         if user is None:
@@ -171,13 +181,26 @@ def update_user_roles(
             if not remaining_admins:
                 raise HTTPException(status_code=409, detail="Keep at least one active admin account")
         user["roles"] = payload.roles
+        if payload.display_name is not None:
+            user["display_name"] = payload.display_name.strip()
+        if payload.phone_number is not None:
+            duplicate = next((row for row in data.get("users", []) if row.get("id") != user_id and row.get("phone_number") == payload.phone_number), None)
+            if duplicate:
+                raise HTTPException(status_code=409, detail="That phone number is already assigned to another account")
+            user["phone_number"] = payload.phone_number
+        if payload.country_code is not None:
+            user["country_code"] = payload.country_code.upper()
+        if payload.province is not None:
+            user["province"] = payload.province.strip()
+        if payload.city is not None:
+            user["city"] = payload.city.strip()
         if "partner" in payload.roles:
             user["partner_country_code"] = payload.partner_country_code.upper()
             user["partner_region"] = payload.partner_region.strip()
         else:
             user.pop("partner_country_code", None)
             user.pop("partner_region", None)
-        audit(data, context[1], "user.roles_updated", user_id)
+        audit(data, context[1], "user.account_updated", user_id)
         return {"id": user_id, "roles": user["roles"],
                 "partner_country_code": user.get("partner_country_code"),
                 "partner_region": user.get("partner_region")}
@@ -298,22 +321,33 @@ def finance_export(
 def partner_summary(
     context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
     store: Annotated[JsonStore, Depends(get_store)],
+    country_code: str | None = Query(default=None, min_length=2, max_length=2),
+    region: str | None = Query(default=None, min_length=2, max_length=100),
 ) -> dict[str, Any]:
-    require(context[1], Permission.PARTNER_REPORT_READ)
     user = context[1]
-    country = user.get("partner_country_code")
-    region = user.get("partner_region")
-    if not country or not region:
+    roles = user.get("roles", [])
+    if "partner" in roles:
+        country = user.get("partner_country_code")
+        region_name = user.get("partner_region")
+    elif "admin" in roles:
+        country = (country_code or "PK").upper()
+        region_name = region or "Punjab"
+    else:
+        raise HTTPException(status_code=403, detail="Partner or admin access is required")
+    if not country or not region_name:
         raise HTTPException(status_code=403, detail="Partner account has no assigned country and region")
+    country_record = next((item for item in COUNTRIES if item["code"] == country), None)
+    if country_record is None or region_name not in {item["name"] for item in LOCATIONS.get(country, [])}:
+        raise HTTPException(status_code=422, detail="Choose a supported country and region")
     data = store.read()
     committees = [item for item in data.get("committees", [])
-                  if item.get("country_code") == country and item.get("region") == region]
+                  if item.get("country_code") == country and item.get("region") == region_name]
     committee_ids = {item["id"] for item in committees}
     users = [item for item in data.get("users", [])
-             if item.get("country_code") == country and item.get("province") == region]
+             if item.get("country_code") == country and item.get("province") == region_name]
     return {
         "country_code": country,
-        "region": region,
+        "region": region_name,
         "users": len(users),
         "committees": len(committees),
         "published_committees": sum(item.get("status") == "published" for item in committees),

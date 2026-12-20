@@ -22,6 +22,7 @@ DUMMY_PASSWORD_HASH = hash_password(secrets.token_urlsafe(24))
 
 class RegisterRequest(BaseModel):
     email: str
+    phone_number: str | None = None
     password: str = Field(min_length=12, max_length=128)
     display_name: str | None = Field(default=None, max_length=160)
     terms_accepted: Literal[True]
@@ -34,10 +35,39 @@ class RegisterRequest(BaseModel):
             raise ValueError("Enter a valid email address")
         return email
 
+    @field_validator("phone_number")
+    @classmethod
+    def normalize_phone(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        phone = re.sub(r"[\s()-]", "", value)
+        if not re.fullmatch(r"\+[1-9]\d{7,14}", phone):
+            raise ValueError("Enter a phone number with its country code")
+        return phone
+
 
 class LoginRequest(BaseModel):
     email: str
     password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        identifier = value.strip().lower()
+        if len(identifier) <= 320 and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", identifier):
+            return identifier
+        phone = re.sub(r"[\s()-]", "", identifier)
+        if re.fullmatch(r"\+[1-9]\d{7,14}", phone):
+            return phone
+        raise ValueError("Enter a valid email or phone number with country code")
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(min_length=32, max_length=256)
+
+
+class PasswordRecoveryRequest(BaseModel):
+    email: str
 
     @field_validator("email")
     @classmethod
@@ -48,8 +78,15 @@ class LoginRequest(BaseModel):
         return email
 
 
-class RefreshRequest(BaseModel):
-    refresh_token: str = Field(min_length=32, max_length=256)
+class PasswordRecoveryConfirm(BaseModel):
+    email: str
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    new_password: str = Field(min_length=12, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return PasswordRecoveryRequest.normalize_email(value)
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -63,6 +100,7 @@ class ProfileUpdateRequest(BaseModel):
 class UserResponse(BaseModel):
     id: str
     email: str
+    phone_number: str | None = None
     display_name: str | None
     status: str
     email_verified: bool
@@ -72,6 +110,8 @@ class UserResponse(BaseModel):
     city: str | None = None
     preferred_language: str = "en"
     organizer_verified: bool = False
+    partner_country_code: str | None = None
+    partner_region: str | None = None
 
 
 class AuthResponse(BaseModel):
@@ -90,6 +130,7 @@ def public_user(user: dict[str, Any]) -> UserResponse:
     return UserResponse(
         id=user["id"],
         email=user["email"],
+        phone_number=user.get("phone_number"),
         display_name=user.get("display_name"),
         status=user["status"],
         email_verified=user["email_verified"],
@@ -99,6 +140,8 @@ def public_user(user: dict[str, Any]) -> UserResponse:
         city=user.get("city"),
         preferred_language=user.get("preferred_language", "en"),
         organizer_verified=user.get("organizer_verified", False),
+        partner_country_code=user.get("partner_country_code"),
+        partner_region=user.get("partner_region"),
     )
 
 
@@ -187,6 +230,7 @@ def register(
     user = {
         "id": str(uuid.uuid4()),
         "email": payload.email,
+        "phone_number": payload.phone_number,
         "password_hash": hash_password(payload.password),
         "display_name": payload.display_name.strip() if payload.display_name else None,
         "status": "active",
@@ -198,14 +242,14 @@ def register(
     session, access_token, refresh_token = create_session(user)
 
     def add_user(data: dict[str, Any]) -> bool:
-        if any(item["email"] == payload.email for item in data["users"]):
+        if any(item["email"] == payload.email or (payload.phone_number and item.get("phone_number") == payload.phone_number) for item in data["users"]):
             return False
         data["users"].append(user)
         data["sessions"].append(session)
         return True
 
     if not store.update(add_user):
-        raise HTTPException(status_code=409, detail="An account with this email already exists")
+        raise HTTPException(status_code=409, detail="An account with this email or phone number already exists")
 
     return auth_response(user, access_token, refresh_token)
 
@@ -220,6 +264,7 @@ def register_organizer(
     user = {
         "id": str(uuid.uuid4()),
         "email": payload.email,
+        "phone_number": payload.phone_number,
         "password_hash": hash_password(payload.password),
         "display_name": payload.display_name.strip() if payload.display_name else None,
         "status": "active",
@@ -232,14 +277,14 @@ def register_organizer(
     session, access_token, refresh_token = create_session(user)
 
     def add_user(data: dict[str, Any]) -> bool:
-        if any(item["email"] == payload.email for item in data["users"]):
+        if any(item["email"] == payload.email or (payload.phone_number and item.get("phone_number") == payload.phone_number) for item in data["users"]):
             return False
         data["users"].append(user)
         data["sessions"].append(session)
         return True
 
     if not store.update(add_user):
-        raise HTTPException(status_code=409, detail="An account with this email already exists")
+        raise HTTPException(status_code=409, detail="An account with this email or phone number already exists")
     return auth_response(user, access_token, refresh_token)
 
 
@@ -266,7 +311,7 @@ def login(
         if len(recent_failures) >= settings.login_max_attempts:
             return "locked"
 
-        user = next((item for item in data["users"] if item["email"] == payload.email), None)
+        user = next((item for item in data["users"] if item["email"] == payload.email or item.get("phone_number") == payload.email), None)
         password_hash = user["password_hash"] if user else DUMMY_PASSWORD_HASH
         password_matches = verify_password(payload.password, password_hash)
 
@@ -290,6 +335,65 @@ def login(
         raise HTTPException(status_code=401, detail="Email or password is incorrect")
 
     return auth_response(session_data["user"], issued_tokens["access"], issued_tokens["refresh"])
+
+
+@router.post("/password-recovery/request")
+def request_password_recovery(
+    payload: PasswordRecoveryRequest,
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, Any]:
+    if get_settings().app_env not in {"local", "development"}:
+        raise HTTPException(status_code=503, detail="Password recovery email is not configured")
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    expires = int(time.time()) + 600
+
+    def save_code(data: dict[str, Any]) -> None:
+        user = next((item for item in data["users"] if item["email"] == payload.email), None)
+        data.setdefault("password_reset_codes", []).append({
+            "email": payload.email,
+            "user_id": user["id"] if user else None,
+            "code_hash": token_hash(code),
+            "expires_at": expires,
+            "attempts": 0,
+            "used_at": None,
+        })
+
+    store.update(save_code)
+    return {"message": "If the account exists, a reset code is ready.", "development_code": code}
+
+
+@router.post("/password-recovery/confirm")
+def confirm_password_recovery(
+    payload: PasswordRecoveryConfirm,
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, str]:
+    if get_settings().app_env not in {"local", "development"}:
+        raise HTTPException(status_code=503, detail="Password recovery email is not configured")
+    now = int(time.time())
+    result = store.update(lambda data: _apply_password_reset(data, payload, now))
+    if not result:
+        raise HTTPException(status_code=400, detail="Reset code is invalid or expired")
+    return {"message": "Password updated. You can now sign in."}
+
+
+def _apply_password_reset(data: dict[str, Any], payload: PasswordRecoveryConfirm, now: int) -> bool:
+    codes = data.setdefault("password_reset_codes", [])
+    record = next((item for item in reversed(codes) if item["email"] == payload.email and item["used_at"] is None and item["expires_at"] > now), None)
+    if record is None or record.get("attempts", 0) >= 5:
+        return False
+    if not secrets.compare_digest(record["code_hash"], token_hash(payload.code)):
+        record["attempts"] = record.get("attempts", 0) + 1
+        return False
+    user = next((item for item in data["users"] if item["id"] == record["user_id"]), None)
+    if user is None:
+        record["used_at"] = now
+        return False
+    user["password_hash"] = hash_password(payload.new_password)
+    record["used_at"] = now
+    for session in data["sessions"]:
+        if session["user_id"] == user["id"] and session["revoked_at"] is None:
+            session["revoked_at"] = now
+    return True
 
 
 @router.post("/refresh", response_model=AuthResponse)

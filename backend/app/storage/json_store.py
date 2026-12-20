@@ -102,7 +102,7 @@ class JsonStore:
                 temp_name = file.name
                 if os.name == "posix":
                     os.chmod(temp_name, 0o600)
-                json.dump(data, file, separators=(",", ":"), ensure_ascii=False)
+                json.dump(data, file, indent=2, ensure_ascii=False)
                 file.flush()
                 os.fsync(file.fileno())
 

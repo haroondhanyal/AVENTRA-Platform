@@ -1,5 +1,7 @@
 # Central Backend
 
+Work on this service in the `backend` branch. The backend serves both web portals and the mobile app through one versioned API. Consumer UI and native screen changes belong in their own branches; update this README and [`docs/API-CONTRACTS.md`](../docs/API-CONTRACTS.md) when the service contract changes.
+
 One FastAPI backend and a local JSON file store using Python's built-in `json` module. It runs from VS Code without a SQL database, database server, container or extra storage service. It serves customer web flows and remains the shared API for mobile. See [architecture](../docs/PROJECT-ARCHITECTURE.md), [API contracts](../docs/API-CONTRACTS.md), and [open product decisions](../docs/DECISIONS-AND-DEPENDENCIES.md).
 
 ## Run locally
@@ -29,12 +31,21 @@ python -m app.seed_demo
 
 The command only works when `APP_ENV` is `local` or `development`, adds only missing examples, and leaves existing records unchanged. Do not use demo records as real financial offers.
 
+To create the 150 idempotent local sign-in accounts:
+
+```bash
+python -m app.seed_local_accounts
+```
+
+This adds 5 admin, 5 partner, 10 organizer and 130 customer accounts to the local JSON store. Examples include `admin1@test.com`, `organizer1@test.com`, `haroon1@test.com` and `haroon.sarahkhan1@test.com`. The shared password is `Admin@123`. Run this only against local/development data; the seeder refuses other environments.
+
 ## Current foundation
 
 - Versioned API routing and OpenAPI generation.
 - Configuration from environment variables; secrets stay out of source control.
 - Local JSON storage for user accounts, role labels and sessions, with atomic file replacement.
-- Email/password registration and login, protected `/me`, logout and refresh-token rotation.
+- Email or phone/password login, Pakistan `+92` signup number, protected `/me`, logout and refresh-token rotation.
+- Remember-device sessions use HTTP-only cookies; browser storage never receives plaintext passwords. Local password recovery uses one-use, short-lived codes.
 - Hashed passwords and stored token hashes; sign-in attempts are temporarily rate-limited.
 - Consistent HTTP/validation error envelope and request ID header.
 - Liveness and local storage readiness endpoints.

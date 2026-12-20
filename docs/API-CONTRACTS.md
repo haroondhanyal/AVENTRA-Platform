@@ -19,8 +19,10 @@ Foundation and authentication endpoints now implemented:
 | --- | --- | --- |
 | `GET /api/v1/health/live` | Process liveness | Public |
 | `GET /api/v1/health/ready` | Local JSON file read/write readiness | Public; returns 503 if storage is unavailable |
-| `POST /api/v1/auth/register` | Create an email/password customer account | Public |
-| `POST /api/v1/auth/login` | Authenticate and issue access/refresh tokens | Public; failed attempts throttled |
+| `POST /api/v1/auth/register` | Create an email/password customer account; accepts an optional E.164 phone number | Public |
+| `POST /api/v1/auth/login` | Authenticate by email or E.164 phone number and password; issue access/refresh tokens | Public; failed attempts throttled |
+| `POST /api/v1/auth/password-recovery/request` | Issue a short-lived reset code in local/development mode | Local/development only; email delivery is not configured |
+| `POST /api/v1/auth/password-recovery/confirm` | Set a new password with a valid one-time reset code | Local/development only; revokes existing sessions |
 | `POST /api/v1/auth/refresh` | Rotate a refresh token and issue a new token pair | Public; valid refresh token required |
 | `POST /api/v1/auth/logout` | Revoke the current session | Bearer access token |
 | `GET /api/v1/auth/me` | Read the authenticated account | Bearer access token |
@@ -64,7 +66,7 @@ Foundation and authentication endpoints now implemented:
 
 All endpoints return JSON except logout, which returns `204 No Content`. Responses include an `X-Request-ID`; a valid UUID supplied by a caller is preserved, otherwise one is generated. HTTP and validation errors use the documented `error` envelope.
 
-Accounts, profiles, committee drafts/applications, support requests, and recorded activity use the local JSON file. Organizer-created committees start as drafts and enter `pending_review` on submission; the customer API only exposes `published` committees. `python -m app.seed_demo` adds clearly labeled sample published committees only when `APP_ENV` is `local` or `development`. Registration uses email/password; email verification, OTP, MFA and account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
+Accounts, profiles, committee drafts/applications, support requests, and recorded activity use the local JSON file. Organizer-created committees start as drafts and enter `pending_review` on submission; the customer API only exposes `published` committees. `python -m app.seed_demo` adds clearly labeled sample published committees, and `python -m app.seed_local_accounts` adds 150 local sign-in accounts, only when `APP_ENV` is `local` or `development`. Email verification, OTP, MFA and production account recovery still require product/provider decisions. This file-backed store is for single-process local development only.
 
 | Group | Example routes | Consumers |
 | --- | --- | --- |
