@@ -15,6 +15,8 @@ AVENTRA helps people discover and manage community savings committees through co
 - **Development approach:** modular, small releases, clear ownership and junior-friendly code.
 - **Current stage:** Local implementation and release preparation cover core work across Phases 1–8; each phase's remaining approvals and release gates are tracked separately.
 
+The enterprise account location selectors use global country, administrative area and city data. See [location data attribution](docs/LOCATION-DATA-ATTRIBUTION.md) for the source and license.
+
 ## Repository map
 
 ```text
@@ -25,11 +27,36 @@ enterprise-web/   Organizer, admin, regional partner and read-only finance works
 docs/             Architecture, API, screens and team guides
 ```
 
+## Git branches and ownership
+
+AVENTRA keeps the API, mobile app, customer website and enterprise portal in the same repository. Use one long-lived branch for each independently worked-on app or service:
+
+| Branch | Owns | Main code paths |
+| --- | --- | --- |
+| `main` | Integration baseline and repository-wide documentation | root `README.md`, shared docs and accepted changes from the app branches |
+| `backend` | Shared FastAPI API and local JSON development store | `backend/`, API contracts |
+| `mobile` | Android/iOS React Native app | `mobile/` |
+| `customer-portal` | Public and signed-in customer web portal | `customer-web/` |
+| `enterprise-portal` | Organizer, admin and partner web portal | `enterprise-web/` |
+
+Web portals are separate branches because they have separate routes, UI and release flows. They still use the same API contract. Put shared API changes on `backend` and coordinate any consumer changes against that API before integrating them into `main`. Do not copy API implementations into either web app.
+
+To start work on a component, use its branch from the repository root:
+
+```bash
+git switch backend
+git switch mobile
+git switch customer-portal
+git switch enterprise-portal
+```
+
+Create short-lived feature branches from the appropriate component branch for larger changes, push them, and merge reviewed work back into that component branch. Integrate compatible component changes into `main` with a pull request. Keep commits scoped to the branch's app/service, update its app README when setup changes, and include root documentation changes only when they describe the whole repository. See [the branch guide](docs/BRANCHING-STRATEGY.md) for the detailed flow.
+
 To run the backend from VS Code without a separate database service, follow [the backend setup guide](backend/README.md). It stores development data in a local JSON file.
 
-## Run both web apps locally
+## Run the complete local stack
 
-Use three VS Code terminals. Start the API first:
+Use Node.js 22.13 or newer for both web apps. Their dev scripts use webpack. Use three VS Code terminals and start the API first:
 
 ```bash
 cd backend
@@ -55,7 +82,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Both web apps use the same API at `http://127.0.0.1:8000`. For customer discovery examples, run `python -m app.seed_demo` from the backend terminal after the API setup. Windows PowerShell setup commands are in the app-specific README files.
+Both web apps use the same API at `http://127.0.0.1:8000`. From `backend`, run `python -m app.seed_demo` for discovery examples and `python -m app.seed_local_accounts` for 150 local login accounts. The login samples share `Admin@123`; these are development-only credentials. Windows PowerShell setup commands are in the app-specific README files.
+
+Use `npm start` from `mobile/` for the Expo mobile app. Each component README covers its own environment variables, URLs and app-specific commands. See [backend](backend/README.md), [mobile](mobile/README.md), [customer portal](customer-web/README.md) and [enterprise portal](enterprise-web/README.md).
 
 ## Phase plan
 
