@@ -43,17 +43,26 @@ See the full [app and module screen map](docs/PORTAL-SCREEN-MAP.md) for every ro
 
 ## Branch map
 
-All components live in one repository. `main` is the integration baseline; each app or service has a dedicated development branch.
+All components live in one repository. `main` is the integration baseline; each app or service has a dedicated development branch. Clone the branch you are working on, then open only its owner folder for normal feature work. The other folders remain available for shared API contracts, local integration and review.
 
 | Branch | Owns | Code path |
 | --- | --- | --- |
-| `main` | Integration and repository-wide docs | Root README and shared documentation |
-| `backend` | Shared API, auth, roles and local JSON store | `backend/` |
-| `mobile` | Android/iOS customer app | `mobile/` |
-| `customer-portal` | Customer web screens | `customer-web/` |
-| `enterprise-portal` | Organizer, admin and partner screens | `enterprise-web/` |
+| `main` | Integration baseline and repository-wide documentation | `README.md`, `docs/`, integrated app folders |
+| `backend` | Shared API, authentication, roles, committee workflows and local JSON store | `backend/` |
+| `mobile` | Android/iOS customer app built with React Native, Expo and TypeScript | `mobile/` |
+| `customer-portal` | Public discovery, customer account and member screens | `customer-web/` |
+| `enterprise-portal` | Organizer, admin and regional partner screens | `enterprise-web/` |
 
-The web portals remain separate branches because their routes and release flows are different. API changes belong on `backend`; update each client branch when it consumes a changed API contract. Keep commits scoped to the branch and integrate reviewed compatible work into `main` with a pull request. Full details are in the [branch workflow](docs/BRANCHING-STRATEGY.md).
+The web portals and mobile app remain separate branches because their screens and release flows are different. API changes belong on `backend`; update each client branch when it consumes a changed API contract. Keep commits scoped to the branch and integrate reviewed compatible work into `main` with a pull request. Full details, including safe branch sync commands, are in the [branch workflow](docs/BRANCHING-STRATEGY.md).
+
+```bash
+git clone --branch customer-portal https://github.com/haroondhanyal/AVENTRA-Platform.git
+cd AVENTRA-Platform/customer-web
+npm install
+npm run dev
+```
+
+Replace `customer-portal` and `customer-web` with `backend`/`backend`, `mobile`/`mobile`, or `enterprise-portal`/`enterprise-web` for the other owner branches. The matching app README has its exact setup and check commands.
 
 ```mermaid
 flowchart LR

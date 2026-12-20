@@ -1,38 +1,34 @@
 # Repository Structure
 
-This tree reflects the implemented Phase 1–5 apps and the planned later-phase backend/enterprise domains.
+This tree reflects the current repository. Each top-level app folder has its own owner branch: `backend`, `customer-portal`, `mobile` and `enterprise-portal`. The `main` branch is the integration baseline. Open the folder matching the branch you are changing.
 
 ```text
 aventra-platform/
 ├── backend/
 │   ├── app/
-│   │   ├── api/v1/
-│   │   ├── core/ config/ security/
-│   │   ├── identity/ storage/ users/ locations/ organizations/
-│   │   ├── committees/ memberships/ contributions/
-│   │   ├── payments/ payouts/ reconciliation/ finance/
-│   │   ├── risk/ compliance/ kyc/ disputes/ support/
-│   │   ├── notifications/ documents/ subscriptions/ fees/
-│   │   ├── workflows/ audit/ reporting/ integrations/ admin/
-│   ├── tests/ docs/
+│   │   ├── api/v1/routes/ (auth, customer, organizer, admin, partner)
+│   │   ├── core/ identity/ security/ storage/
+│   │   └── users/ organizations/ locations/
+│   ├── data/ (local JSON store; ignored from Git)
+│   ├── migrations/
 │   └── README.md
 ├── customer-web/
-│   ├── app/ (Next.js routes; one page per screen)
-│   ├── components/ (shared UI only)
-│   ├── features/ (auth, committees, payments, support, profile)
-│   ├── lib/ (API client, config, helpers) public/ tests/
+│   ├── src/app/ (Next.js routes; one page per screen)
+│   ├── src/components/ (shared UI)
+│   ├── src/lib/ (API client, config, types)
+│   ├── public/
 │   └── README.md
 ├── mobile/
 │   ├── app/ (Expo Router routes; one screen per file)
 │   ├── src/ (API, auth, shared UI, types, theme)
 │   └── README.md
 ├── enterprise-web/
-│   ├── src/app/ (organizer workspace and API routes)
-│   ├── src/components/ (organizer UI)
-│   ├── src/lib/ (API client and types)
+│   ├── src/app/ (organizer, admin and partner routes)
+│   ├── src/components/ (portal UI)
+│   ├── src/lib/ (API client, config and types)
 │   └── README.md
 ├── docs/ (architecture, contracts, screen inventories, standards)
 └── README.md
 ```
 
-All frontend apps call the central backend. Keep each screen's page/component and local validation close to its feature; share only stable, genuinely common components. Backend module boundaries are domains within one deployable modular monolith.
+All frontend apps call the central backend. Keep each screen's page/component and local validation close to its feature; share only stable, genuinely common components. Backend module boundaries are domains within one deployable modular monolith. `.env`, dependencies, build output and local account data are not source files and should not be committed.
