@@ -37,7 +37,7 @@ Each application has a separate screen and route tree. The customer web, mobile 
 | --- | --- |
 | Customer web | Home, public information, committee discovery/detail, onboarding, dashboard, memberships, payments, payouts, notifications, support and settings |
 | Mobile | Sign-in/signup/recovery, home, discovery, committee detail, memberships, activity, profile, onboarding and support |
-| Enterprise | Organizer overview, committee list/detail/create, applications, settings, admin overview, review, accounts, partners, support, finance, audit and regional overview |
+| Enterprise | Organizer overview, committee list/detail/create, applications, settings, admin overview, review, accounts, partners, support, finance, audit and regional overview with admin partner-account preview |
 
 See the full [app and module screen map](docs/PORTAL-SCREEN-MAP.md) for every route.
 

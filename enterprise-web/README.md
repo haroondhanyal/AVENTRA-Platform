@@ -27,7 +27,7 @@ Open `http://localhost:3001`. The development and production start scripts use p
 - **Support:** `/ops/support` — manage case status and private staff notes.
 - **Finance:** `/ops/finance` — read-only payment summary, records and CSV export.
 - **Audit:** `/ops/audit` — recorded admin actions.
-- **Regional partner:** `/partner` — read counts for the country and region assigned to that account.
+- **Regional partner:** `/partner` — partners see only their assigned scope; admins choose an active partner account to preview its assigned scope.
 
 Create an organizer account from `/signup`, then sign in at `/login`. Admin and partner roles can only be assigned to existing users from a local/development backend process; see [the backend setup guide](../backend/README.md). Committee setup stores contribution due day and collection cutoff separately from payout order. Customers only see published committees. Live collection/payouts, KYC, staff invitations and broad BI need approved providers and additional product scope.
 

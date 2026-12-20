@@ -59,7 +59,7 @@ Foundation and authentication endpoints now implemented:
 | `GET /api/v1/admin/support` | Read support queue | Admin bearer token |
 | `PATCH /api/v1/admin/support/{id}` | Update support case status and add a private staff note | Admin bearer token |
 | `GET /api/v1/admin/audit` | Read admin action history | Admin bearer token |
-| `GET /api/v1/admin/partner/summary` | Read counts for assigned country/region only | Scoped partner bearer token |
+| `GET /api/v1/admin/partner/summary` | Read counts for the caller's assigned region; admins may pass `partner_user_id` to preview an active partner account's assigned region | Partner or admin bearer token; admin preview requires an active partner account ID |
 | `GET /api/v1/admin/finance/summary` | Read recorded payment counts and successful totals by currency | Admin bearer token |
 | `GET /api/v1/admin/finance/payments` | Read payment activity without customer identity fields | Admin bearer token |
 | `GET /api/v1/admin/finance/export.csv` | Download a no-store CSV containing only recorded payment fields | Admin bearer token |

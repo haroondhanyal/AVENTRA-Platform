@@ -11,6 +11,7 @@ type ProfileDraft = { phone: string; country: string; province: string; city: st
 
 export function AccountManagementPage({ partnersOnly = false }: { partnersOnly?: boolean }) {
   const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [visibleCount, setVisibleCount] = useState(10);
   const [query, setQuery] = useState("");
@@ -33,7 +34,7 @@ export function AccountManagementPage({ partnersOnly = false }: { partnersOnly?:
 
   useEffect(() => {
     let active = true;
-    currentUser().then((account) => { if (active) setUser(account); }).catch(() => { if (active) setUser(null); });
+    currentUser().then((account) => { if (active) setUser(account); }).catch(() => { if (active) setUser(null); }).finally(() => { if (active) setAuthReady(true); });
     fetch("/api/admin/users", { cache: "no-store" }).then(async (response) => {
       const data = await response.json() as Account[] & { detail?: string };
       if (!response.ok) throw new Error(data.detail ?? "Could not load accounts.");
@@ -85,6 +86,7 @@ export function AccountManagementPage({ partnersOnly = false }: { partnersOnly?:
     finally { setBusy(""); }
   }
 
+  if (!authReady) return <main className="content"><div className="loading">Checking admin access…</div></main>;
   if (!user?.roles.includes("admin")) return <main className="content"><p className="alert">Admin access is required.</p></main>;
   const filteredAccounts = partnersOnly ? accounts.filter((account) => account.roles.includes("partner")) : accounts;
   const shownAccounts = filteredAccounts.slice(0, visibleCount);

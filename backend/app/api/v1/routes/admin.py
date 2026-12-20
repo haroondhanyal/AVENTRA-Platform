@@ -9,10 +9,9 @@ from io import StringIO
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.api.v1.routes.auth import get_authenticated_context
-from app.core.locations import COUNTRIES, LOCATIONS
 from app.identity.permissions import Permission, role_has_permission
 from app.storage.json_store import JsonStore, get_store
 
@@ -41,6 +40,7 @@ def admin_dashboard(
     return {
         "users": len(data.get("users", [])),
         "active_users": sum(user.get("status") == "active" for user in data.get("users", [])),
+        "active_partners": sum(user.get("status") == "active" and "partner" in user.get("roles", []) for user in data.get("users", [])),
         "committees_pending_review": sum(item.get("status") == "pending_review" for item in data.get("committees", [])),
         "open_support_tickets": sum(item.get("status") == "open" for item in data.get("support_tickets", [])),
         "audit_events": len(data.get("audit_events", [])),
@@ -62,6 +62,12 @@ def review_queue(
 class CommitteeDecision(BaseModel):
     status: Literal["published", "changes_requested", "rejected"]
     note: str = Field(default="", max_length=1000)
+
+    @model_validator(mode="after")
+    def require_feedback_for_non_approval(self) -> "CommitteeDecision":
+        if self.status in {"changes_requested", "rejected"} and not self.note.strip():
+            raise ValueError("Add a review note when requesting changes or rejecting a listing")
+        return self
 
 
 @router.post("/committees/{committee_id}/decision")
@@ -321,25 +327,28 @@ def finance_export(
 def partner_summary(
     context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
     store: Annotated[JsonStore, Depends(get_store)],
-    country_code: str | None = Query(default=None, min_length=2, max_length=2),
-    region: str | None = Query(default=None, min_length=2, max_length=100),
+    partner_user_id: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> dict[str, Any]:
     user = context[1]
     roles = user.get("roles", [])
+    data = store.read()
     if "partner" in roles:
-        country = user.get("partner_country_code")
-        region_name = user.get("partner_region")
+        partner = user
     elif "admin" in roles:
-        country = (country_code or "PK").upper()
-        region_name = region or "Punjab"
+        partner = next((item for item in data.get("users", [])
+                        if item.get("id") == partner_user_id
+                        and item.get("status") == "active"
+                        and "partner" in item.get("roles", [])), None)
+        if partner is None:
+            raise HTTPException(status_code=404, detail="Choose an active regional partner account")
     else:
         raise HTTPException(status_code=403, detail="Partner or admin access is required")
+    country = (partner.get("partner_country_code") or "").upper()
+    region_name = (partner.get("partner_region") or "").strip()
     if not country or not region_name:
-        raise HTTPException(status_code=403, detail="Partner account has no assigned country and region")
-    country_record = next((item for item in COUNTRIES if item["code"] == country), None)
-    if country_record is None or region_name not in {item["name"] for item in LOCATIONS.get(country, [])}:
-        raise HTTPException(status_code=422, detail="Choose a supported country and region")
-    data = store.read()
+        raise HTTPException(status_code=422, detail="This partner account needs an assigned country and region")
+    if not re.fullmatch(r"[A-Z]{2}", country):
+        raise HTTPException(status_code=422, detail="This partner account has an invalid country code")
     committees = [item for item in data.get("committees", [])
                   if item.get("country_code") == country and item.get("region") == region_name]
     committee_ids = {item["id"] for item in committees}

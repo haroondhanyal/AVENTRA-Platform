@@ -43,7 +43,7 @@ The customer website, mobile app and enterprise portal have separate screens and
 | Support cases | `/ops/support` |
 | Finance records | `/ops/finance` |
 | Audit history | `/ops/audit` |
-| Region-scoped partner overview | `/partner` |
+| Region-scoped partner overview and admin partner-account preview | `/partner` |
 
 ## Shared service (`backend/`)
 
