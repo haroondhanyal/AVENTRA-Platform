@@ -846,3 +846,19 @@ html[data-aventra-reduce-motion="true"] *, html[data-aventra-reduce-motion="true
 .results-pagination .button { display: inline-flex; align-items: center; gap: .55rem; }
 .results-pagination .button:disabled { opacity: .48; cursor: not-allowed; }
 @media (max-width: 520px) { .results-pagination { gap: .6rem; } .results-pagination .button { padding-inline: .8rem; } }
+
+/* Keep the signed-in workspace readable on portrait tablets before the phone layout applies. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .sidebar { z-index: 40; width: min(290px, 85vw); transform: translateX(-102%); transition: transform .24s ease; box-shadow: 15px 0 40px rgba(16, 29, 50, .12); }
+  .sidebar.sidebar-open { transform: translateX(0); }
+  .sidebar-close, .menu-trigger { display: grid; }
+  .sidebar-scrim { position: fixed; z-index: 30; inset: 0; border: 0; background: rgba(16, 29, 50, .35); }
+  .dashboard-main { width: 100%; margin: 0; }
+  .dashboard-topbar { padding-right: 22px; padding-left: 22px; }
+  .dashboard-content { padding-right: 24px; padding-left: 24px; }
+}
+
+@media (max-width: 360px) {
+  .hero-copy h1 { font-size: clamp(40px, 11.5vw, 44px); }
+  .hero-art { transform: scale(.68); }
+}
