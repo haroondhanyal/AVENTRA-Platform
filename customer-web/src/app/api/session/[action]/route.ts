@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const API_URL = process.env.AVENTRA_API_URL ?? "http://127.0.0.1:8000";
 const ACCESS_COOKIE = "aventra_access";
 const REFRESH_COOKIE = "aventra_refresh";
+const REMEMBER_COOKIE = "aventra_remember";
 
 type TokenResponse = {
   access_token: string;
@@ -10,24 +11,27 @@ type TokenResponse = {
   expires_in: number;
 };
 
-function cookieOptions(maxAge: number) {
+function cookieOptions(maxAge?: number) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
-    maxAge,
+    ...(maxAge === undefined ? {} : { maxAge }),
   };
 }
 
-function setSessionCookies(response: NextResponse, tokens: TokenResponse) {
-  response.cookies.set(ACCESS_COOKIE, tokens.access_token, cookieOptions(tokens.expires_in));
-  response.cookies.set(REFRESH_COOKIE, tokens.refresh_token, cookieOptions(7 * 24 * 60 * 60));
+function setSessionCookies(response: NextResponse, tokens: TokenResponse, remember: boolean) {
+  const lifetime = remember ? 7 * 24 * 60 * 60 : undefined;
+  response.cookies.set(ACCESS_COOKIE, tokens.access_token, cookieOptions(remember ? tokens.expires_in : undefined));
+  response.cookies.set(REFRESH_COOKIE, tokens.refresh_token, cookieOptions(lifetime));
+  response.cookies.set(REMEMBER_COOKIE, remember ? "yes" : "no", cookieOptions(lifetime));
 }
 
 function clearSessionCookies(response: NextResponse) {
   response.cookies.set(ACCESS_COOKIE, "", cookieOptions(0));
   response.cookies.set(REFRESH_COOKIE, "", cookieOptions(0));
+  response.cookies.set(REMEMBER_COOKIE, "", cookieOptions(0));
 }
 
 function backendError(message: string, status = 503) {
@@ -84,7 +88,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
 
     const result = (await backendResponse.json()) as TokenResponse & { user: unknown };
     const response = NextResponse.json({ user: result.user });
-    setSessionCookies(response, result);
+    const remember = action === "refresh" ? request.cookies.get(REMEMBER_COOKIE)?.value === "yes" : (body as { remember_me?: boolean } | null)?.remember_me !== false;
+    setSessionCookies(response, result, remember);
     return response;
   } catch {
     return backendError("Could not connect to AVENTRA. Start the central API and try again.");

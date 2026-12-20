@@ -1,5 +1,7 @@
 # Customer Web
 
+Work on the customer-facing portal in the `customer-portal` branch. This Next.js app has its own routes, assets and release build; it shares account and product data with mobile and enterprise through the central API.
+
 The customer website is a separate Next.js app. It uses the central FastAPI backend through server routes that keep access and refresh tokens in HttpOnly cookies.
 
 ## Run locally
@@ -23,3 +25,7 @@ Open `http://localhost:3000`. The API defaults to `http://127.0.0.1:8000`; set `
 - Customer dashboard, memberships, payment history, payout information, notifications, support and settings.
 
 The central API remains the source of customer and committee data. The UI never treats a receipt upload as a confirmed payment. Payment initiation, email verification/recovery and payout schedules need their service/provider integrations.
+
+## Build and branch checks
+
+Run `npm run build` for the production webpack build and TypeScript check. Run `npm run lint` for ESLint. Do not commit `.env.local`, `node_modules/`, or `.next/`. For API route and payload ownership, see [`docs/API-CONTRACTS.md`](../docs/API-CONTRACTS.md).
