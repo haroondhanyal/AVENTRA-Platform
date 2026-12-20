@@ -187,9 +187,20 @@ def list_payments(
     context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
     store: Annotated[JsonStore, Depends(get_store)],
 ) -> list[dict[str, Any]]:
-    user_id = context[1]["id"]
+    user = context[1]
+    user_id = user["id"]
     data = customer_data(store)
-    return [item for item in data["payments"] if item["user_id"] == user_id]
+    committees = {item.get("id"): item for item in data["committees"]}
+    return [
+        item
+        | {
+            "customer_name": user.get("display_name"),
+            "customer_email": user.get("email"),
+            "committee_name": committees.get(item.get("committee_id"), {}).get("name"),
+        }
+        for item in data["payments"]
+        if item["user_id"] == user_id
+    ]
 
 
 @router.get("/me/payouts")

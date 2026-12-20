@@ -80,4 +80,7 @@ export type Payment = {
   created_at: number;
   reference: string | null;
   demo_record?: boolean;
+  customer_name?: string | null;
+  customer_email?: string | null;
+  committee_name?: string | null;
 };

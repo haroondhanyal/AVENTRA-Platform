@@ -23,6 +23,8 @@ Scope: customer web and enterprise web (organizer, admin and regional partner wo
 
 - Connected customer payout information to the API with loading, retry, empty and populated states.
 - Added responsive payout cards that preserve date, reference, amount and status on narrow screens.
+- Added an AVENTRA-branded receipt view with customer identity, committee, amount, Pakistan-local date/time, reference and status; it can be printed or saved as PDF from the browser.
+- Kept receipt language explicit that an AVENTRA record is not a bank settlement certificate; sample records carry a local-demo warning.
 - Marked seeded payments and payouts as local sample records in the customer and admin finance interfaces.
 - Fixed enterprise mobile list wrapping and gave icon-only navigation links accessible names and titles.
 - Added visible keyboard focus treatment for enterprise interactive controls.
@@ -32,7 +34,7 @@ Scope: customer web and enterprise web (organizer, admin and regional partner wo
 | Priority | Gap | Needed to deliver it |
 | --- | --- | --- |
 | High | MFA/passkeys, recovery codes and trusted-session management | Authentication provider/API, secure enrollment, recovery and revocation rules |
-| High | Live collection and payout flows, reconciliation and downloadable receipts | Approved payment provider, verified webhooks, ledger/reconciliation jobs and operational controls |
+| High | Live collection/payout initiation, settlement reconciliation and provider-issued receipts | Approved payment provider, verified webhooks, ledger/reconciliation jobs and operational controls |
 | High | Email and push notifications with category-level preferences | Delivery providers, unsubscribe/consent policy and preference endpoints |
 | Medium | Real-time admin alerts and queue filters/bulk review | Notification channel, server filtering and audited bulk-action API |
 | Medium | Shared appearance settings across devices and organization branding | User/tenant preference endpoints and organization-level authorization |
