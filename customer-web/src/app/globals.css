@@ -809,6 +809,7 @@ html[data-aventra-reduce-motion="true"] *, html[data-aventra-reduce-motion="true
 .payout-main small { color: var(--muted); font-size: 9px; overflow-wrap: anywhere; }
 .payout-amount { color: var(--navy); font-size: 11px; white-space: nowrap; }
 .payout-disclaimer { margin: 10px 0 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+.receipt-unavailable { color: var(--muted); font-size: 9px; white-space: nowrap; }
 .status-scheduled { background: #f7f1e2; color: #9b7e3e; }
 .status-completed { background: #eaf4ed; color: #4b805e; }
 @media (max-width: 620px) { .payout-item { grid-template-columns: 36px minmax(0,1fr) auto; gap: 9px; } .payout-amount { grid-column: 2; grid-row: 2; } .payout-item > .status-pill { grid-column: 3; grid-row: 1; } }
