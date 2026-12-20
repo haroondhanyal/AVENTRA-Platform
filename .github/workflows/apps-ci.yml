@@ -8,7 +8,7 @@ on:
       - "mobile/**"
       - ".github/workflows/apps-ci.yml"
   push:
-    branches: [main]
+    branches: [main, mobile, customer-portal, enterprise-portal]
     paths:
       - "customer-web/**"
       - "enterprise-web/**"

@@ -22,7 +22,11 @@ The customer website, mobile app and enterprise portal have separate screens and
 | Sign-in, registration and password recovery | `/(auth)/login`, `/(auth)/signup`, `/(auth)/recovery` |
 | Home and discovery | `/(tabs)/home`, `/(tabs)/discover` |
 | Committee details and membership | `/committee/[id]`, `/(tabs)/memberships` |
-| Activity and profile | `/(tabs)/activity`, `/(tabs)/profile` |
+| Activity navigation hub | `/(tabs)/activity` |
+| Payment history | `/payments` |
+| Payout information | `/payouts` |
+| Notifications | `/notifications` |
+| Profile and settings | `/(tabs)/profile` |
 | Onboarding and support | `/onboarding`, `/support` |
 
 ## Enterprise portal (`enterprise-web/`)

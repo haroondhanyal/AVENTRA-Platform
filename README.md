@@ -125,7 +125,7 @@ From the backend terminal, run `python -m app.seed_demo` to add sample committee
 | Enterprise web | `npm run lint` and `npm run build` |
 | Mobile | `npm run typecheck`, `npm run bundle:android`, `npm run bundle:ios` |
 
-Continuous integration workflows are in [`.github/workflows/`](.github/workflows/). They check the backend and app work when changes are integrated into `main`.
+Continuous integration workflows are in [`.github/workflows/`](.github/workflows/). Backend checks run on `main` and `backend`; app checks run on `main`, `mobile`, `customer-portal` and `enterprise-portal`.
 
 ## Project guides
 
