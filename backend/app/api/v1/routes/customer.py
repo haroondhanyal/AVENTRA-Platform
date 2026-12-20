@@ -23,6 +23,10 @@ class SupportRequest(BaseModel):
     message: str = Field(min_length=10, max_length=4000)
 
 
+class NotificationPreferences(BaseModel):
+    in_app_enabled: bool
+
+
 def customer_data(store: JsonStore) -> dict[str, Any]:
     data = store.read()
     data.setdefault("committees", [])
@@ -206,6 +210,32 @@ def list_notifications(
     user_id = context[1]["id"]
     data = customer_data(store)
     return [item for item in data["notifications"] if item["user_id"] == user_id]
+
+
+@router.get("/me/notification-preferences")
+def get_notification_preferences(
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+) -> dict[str, bool]:
+    return context[1].get("notification_preferences", {"in_app_enabled": True})
+
+
+@router.patch("/me/notification-preferences")
+def update_notification_preferences(
+    payload: NotificationPreferences,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, bool]:
+    user_id = context[1]["id"]
+
+    def update(data: dict[str, Any]) -> dict[str, bool]:
+        user = next((item for item in data.get("users", []) if item.get("id") == user_id), None)
+        if user is None:
+            raise HTTPException(status_code=404, detail="Account was not found")
+        preferences = {"in_app_enabled": payload.in_app_enabled}
+        user["notification_preferences"] = preferences
+        return preferences
+
+    return store.update(update)
 
 
 @router.get("/me/support/tickets")

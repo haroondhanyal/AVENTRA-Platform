@@ -22,7 +22,7 @@ All apps connect to one versioned backend API. Do not add business logic or a se
 - Keep secrets out of clients; provider secrets are backend-only.
 - Financial writes use idempotency keys and provider confirmation.
 - Uploads use a documented secure upload flow and access control.
-- Keep mobile offline behavior read-only unless a safe, explicit sync design exists.
+- Keep offline behavior read-only. Do not queue membership, support or financial writes for later replay. Until an encrypted local file cache is added, show API/network errors instead of stale records; any future cache must expire, identify stale data in the UI and avoid storing tokens or sensitive identity/payment details.
 
 ## Change coordination
 

@@ -488,6 +488,8 @@ th:first-child, td:first-child { padding-left: 20px; }
 .settings-rows strong { color: #4c5b6d; font-size: 9px; font-weight: 600; }
 .settings-note { color: #929ca6; font-size: 8px; }
 .settings-footnote { margin: 0; color: #98a1aa; font-size: 8px; line-height: 1.6; }
+.settings-toggle { display: inline-flex; align-items: center; padding: 8px; cursor: pointer; }
+.settings-toggle input { width: 18px; height: 18px; accent-color: var(--teal); }
 .page-loading { display: flex; min-height: 220px; align-items: center; justify-content: center; gap: 11px; color: #84909c; font-size: 10px; }
 .detail-hero { padding: 34px 0 80px; background: #f7f7f3; }
 .detail-hero > .container > .back-link { margin-bottom: 25px; }

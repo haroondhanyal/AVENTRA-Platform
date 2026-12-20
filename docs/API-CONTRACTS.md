@@ -34,6 +34,7 @@ Foundation and authentication endpoints now implemented:
 | `GET /api/v1/me/payments` | List recorded payments | Bearer access token |
 | `GET /api/v1/me/payouts` | List recorded payout information | Bearer access token |
 | `GET /api/v1/me/notifications` | List account notifications | Bearer access token |
+| `GET/PATCH /api/v1/me/notification-preferences` | Read/update the signed-in user's in-app alert visibility preference | Bearer access token |
 | `GET /api/v1/me/support/tickets` | List support requests | Bearer access token |
 | `POST /api/v1/support/tickets` | Create a support request | Bearer access token |
 | `POST /api/v1/auth/register-organizer` | Create an organizer account | Public; role limited to owned committee tools |

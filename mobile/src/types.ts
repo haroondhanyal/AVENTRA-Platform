@@ -44,5 +44,6 @@ export type Application = {
 export type Payment = { id: string; amount: string; currency: string; status: string; created_at: number; reference: string | null };
 export type Payout = { id: string; amount: string; currency: string; status: string; created_at?: number; expected_at?: number; reference?: string | null };
 export type Notification = { id: string; title: string; message: string; created_at: number; read: boolean };
+export type NotificationPreferences = { in_app_enabled: boolean };
 export type Country = { code: string; name: string; currency: string; time_zone: string; languages: string[] };
 export type LocationOption = { id: string; name: string; type: string };

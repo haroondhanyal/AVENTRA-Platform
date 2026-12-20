@@ -72,9 +72,10 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] Committee details explain due day, collection cutoff and payout order when present
 - [ ] OTP/email verification and recovery need approved identity/email providers
 - [x] Configure the `aventra://` deep-link scheme for Expo Router screens
-- [ ] Push registration and delivery need an approved push provider; delivery preferences are not yet persisted
+- [x] In-app notification visibility preference is saved through the API and available in customer web/mobile settings
+- [ ] Push registration/email delivery need approved providers; queued push/email preferences are not implemented
 - [ ] Document/receipt upload and payment processing need approved storage/payment providers
-- [ ] Offline read cache and queued writes need defined conflict and security rules
+- [ ] Persistent mobile offline read cache needs a local file-storage dependency that is not installed in this workspace; offline writes are deliberately not queued and fail visibly to avoid stale financial actions
 - [x] TypeScript check and Android/iOS JavaScript bundle export pass
 - [x] Verify native Android arm64-v8a debug build with JDK 17; `assembleDebug` completed successfully and generated `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (75 MB)
 - [ ] Verify native iOS build; installed Xcode/CoreSimulator versions are incompatible in this environment

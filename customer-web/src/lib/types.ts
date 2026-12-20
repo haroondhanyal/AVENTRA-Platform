@@ -66,6 +66,8 @@ export type Notification = {
   read: boolean;
 };
 
+export type NotificationPreferences = { in_app_enabled: boolean };
+
 export type Payment = {
   id: string;
   amount: string;

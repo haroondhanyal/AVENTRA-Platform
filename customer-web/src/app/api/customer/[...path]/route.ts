@@ -7,6 +7,7 @@ const SAFE_GET_ROUTES = new Set([
   "me/payments",
   "me/payouts",
   "me/notifications",
+  "me/notification-preferences",
   "me/support/tickets",
   "countries",
   "locations",
@@ -22,7 +23,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const method = request.method;
   const allowed =
     (method === "GET" && (SAFE_GET_ROUTES.has(apiPath) || apiPath.startsWith("committees/"))) ||
-    (method === "PATCH" && apiPath === "auth/me") ||
+    (method === "PATCH" && (apiPath === "auth/me" || apiPath === "me/notification-preferences")) ||
     (method === "POST" && (apiPath === "support/tickets" || /^committees\/[^/]+\/applications$/.test(apiPath)));
   if (!allowed) return error("This API action is not available.", 404);
 
