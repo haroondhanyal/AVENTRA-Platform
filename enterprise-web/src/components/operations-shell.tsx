@@ -1,0 +1,50 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ReactNode, useEffect, useState } from "react";
+import { ClipboardCheck, CreditCard, LayoutDashboard, LifeBuoy, MapPin, ScrollText, UsersRound } from "lucide-react";
+import { currentUser } from "@/lib/api";
+import type { User } from "@/lib/types";
+
+const adminLinks = [
+  { href: "/ops", label: "Overview", icon: LayoutDashboard },
+  { href: "/ops/review", label: "Committee review", icon: ClipboardCheck },
+  { href: "/ops/users", label: "Accounts & roles", icon: UsersRound },
+  { href: "/ops/support", label: "Support cases", icon: LifeBuoy },
+  { href: "/ops/finance", label: "Finance records", icon: CreditCard },
+  { href: "/ops/audit", label: "Audit history", icon: ScrollText },
+  { href: "/partner", label: "Partner view", icon: MapPin },
+];
+
+export function OperationsShell({ children, audience }: { children: ReactNode; audience: "admin" | "partner" }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [ready, setReady] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const hasAccess = audience === "admin" ? user?.roles.includes("admin") : user?.roles.includes("partner");
+  const links = audience === "admin" ? adminLinks : [{ href: "/partner", label: "Regional overview", icon: MapPin }];
+
+  useEffect(() => {
+    currentUser().then((account) => {
+      if (!account) router.replace("/login");
+      else if (audience === "admin" && !account.roles.includes("admin")) router.replace(account.roles.includes("partner") ? "/partner" : "/workspace");
+      else if (audience === "partner" && !account.roles.includes("partner")) router.replace(account.roles.includes("admin") ? "/ops" : "/workspace");
+      else setUser(account);
+    }).catch(() => router.replace("/login")).finally(() => setReady(true));
+  }, [audience, router]);
+
+  async function signOut() {
+    await fetch("/api/session/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  }
+
+  if (!ready || !hasAccess) return <main className="content"><div className="loading">{ready ? "Opening the correct workspace…" : "Loading your secure workspace…"}</div></main>;
+
+  const activeLabel = links.find((item) => pathname === item.href || (item.href !== "/ops" && pathname.startsWith(`${item.href}/`)))?.label ?? (audience === "admin" ? "Admin operations" : "Regional partner");
+  const initials = user?.display_name?.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "A";
+
+  return <div className="shell"><aside className="sidebar"><Link className="brand" href={audience === "admin" ? "/ops" : "/partner"}><Image src="/aventra-mark.svg" alt="" width={41} height={41} priority /><span><strong>AVENTRA</strong><small>{audience === "admin" ? "ADMIN OPERATIONS" : "REGIONAL PARTNER"}</small></span></Link><div className="nav-heading">{audience === "admin" ? "OPERATIONS" : "PARTNER WORKSPACE"}</div><nav className="side-nav">{links.map((item) => { const Icon = item.icon; const active = pathname === item.href || (item.href !== "/ops" && pathname.startsWith(`${item.href}/`)); return <Link className={active ? "active" : ""} href={item.href} key={item.href}><span className="nav-icon"><Icon size={17} /></span><span>{item.label}</span></Link>; })}</nav><div className="sidebar-bottom"><div className="verify-card"><strong>{audience === "admin" ? "Admin access" : `${user?.partner_region ?? "Regional"} scope`}</strong><span>{audience === "admin" ? "Sensitive actions are checked by the central API and recorded." : `Read-only data for ${user?.partner_country_code ?? "your assigned country"}.`}</span></div><div className="account-row"><span className="avatar">{initials}</span><span><strong>{user?.display_name || "AVENTRA user"}</strong><small>{user?.email}</small></span></div></div></aside><section className="main"><header className="topbar"><div className="crumb">{audience === "admin" ? "Admin operations" : "Partner workspace"}<strong> / {activeLabel}</strong></div><div className="top-actions"><span className="pill">{audience === "admin" ? "Admin" : "Scoped access"}</span><button onClick={() => void signOut()}>Sign out</button></div></header>{children}</section></div>;
+}

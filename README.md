@@ -27,6 +27,36 @@ docs/             Architecture, API, screens and team guides
 
 To run the backend from VS Code without a separate database service, follow [the backend setup guide](backend/README.md). It stores development data in a local JSON file.
 
+## Run both web apps locally
+
+Use three VS Code terminals. Start the API first:
+
+```bash
+cd backend
+source .venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+In the second terminal, run the customer web app at `http://localhost:3000`:
+
+```bash
+cd customer-web
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+In the third terminal, run the organizer/admin/partner portal at `http://localhost:3001`:
+
+```bash
+cd enterprise-web
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Both web apps use the same API at `http://127.0.0.1:8000`. For customer discovery examples, run `python -m app.seed_demo` from the backend terminal after the API setup. Windows PowerShell setup commands are in the app-specific README files.
+
 ## Phase plan
 
 1. Planning, scope, architecture and API design

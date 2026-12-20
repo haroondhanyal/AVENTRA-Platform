@@ -13,12 +13,17 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3001`. If the API runs elsewhere, set `AVENTRA_API_URL` in `.env.local`.
+Open `http://localhost:3001`. The development and production start scripts use port 3001 so this app can run beside customer web on port 3000. If the API runs elsewhere, set `AVENTRA_API_URL` in `.env.local`.
 
 ## Available workspaces
 
 - **Organizer:** `/workspace` — manage own drafts, committee requests and profile.
-- **Admin:** `/ops` — review committee listings; `/ops/users` to suspend/restore accounts and assign local customer/organizer/admin/region-scoped partner roles; `/ops/support` to manage support case statuses and private staff notes; `/ops/finance` for read-only payment summaries and CSV export.
+- **Admin overview:** `/ops` — module overview and operational counts.
+- **Committee review:** `/ops/review` — approve, return or reject one submitted listing at a time.
+- **Account access:** `/ops/users` — search accounts, suspend/restore, assign local customer/organizer/admin/region-scoped partner role.
+- **Support:** `/ops/support` — manage case status and private staff notes.
+- **Finance:** `/ops/finance` — read-only payment summary, records and CSV export.
+- **Audit:** `/ops/audit` — recorded admin actions.
 - **Regional partner:** `/partner` — read counts for the country and region assigned to that account.
 
 Create an organizer account from `/signup`, then sign in at `/login`. Admin and partner roles can only be assigned to existing users from a local/development backend process; see [the backend setup guide](../backend/README.md). Committee setup stores contribution due day and collection cutoff separately from payout order. Customers only see published committees. Live collection/payouts, KYC, staff invitations and broad BI need approved providers and additional product scope.

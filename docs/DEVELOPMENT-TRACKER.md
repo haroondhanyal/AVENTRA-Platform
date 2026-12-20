@@ -107,6 +107,7 @@ Planning artifacts are complete. Formal phase exit is still awaiting owner and b
 - [x] Region-scoped partner summary for assigned country/region with no customer payment details
 - [x] Role checks run in the central API; admin/partner roles can only be assigned through a local/development command
 - [x] Enterprise web admin review desk, financial activity summary and partner overview screens
+- [x] Web portal keeps organizer, review queue, accounts, support, finance, audit and regional partner modules on separate routes with role-aware navigation
 - [ ] Staff invitations, granular permissions, KYC/document review and a formal dispute lifecycle need approved business/security rules
 - [ ] The remaining 253 named enterprise screen/report inventory is broader enterprise scope beyond these local MVP workspaces
 - [ ] Production identity verification, audit retention and security review
