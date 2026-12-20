@@ -32,8 +32,14 @@ export function AccountManagementPage({ partnersOnly = false }: { partnersOnly?:
   }
 
   useEffect(() => {
-    currentUser().then(setUser).catch(() => setUser(null));
-    load().catch((reason) => setError(reason instanceof Error ? reason.message : "Could not load accounts."));
+    let active = true;
+    currentUser().then((account) => { if (active) setUser(account); }).catch(() => { if (active) setUser(null); });
+    fetch("/api/admin/users", { cache: "no-store" }).then(async (response) => {
+      const data = await response.json() as Account[] & { detail?: string };
+      if (!response.ok) throw new Error(data.detail ?? "Could not load accounts.");
+      if (active) setAccounts(data);
+    }).catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Could not load accounts."); });
+    return () => { active = false; };
   }, []);
 
   async function search(event: FormEvent) {

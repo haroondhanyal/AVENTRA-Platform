@@ -10,7 +10,8 @@ export function AccountLocationFields({ value, onChange }: { value: Values; onCh
   const [states, setStates] = useState<State[]>([]);
   const [cities, setCities] = useState<City[]>([]);
   const [loadingCountries, setLoadingCountries] = useState(true);
-  const [loadingCities, setLoadingCities] = useState(false);
+  const [loadedStateKey, setLoadedStateKey] = useState("");
+  const loadingCities = Boolean(value.province && states.find((item) => item.name === value.province) && loadedStateKey !== `${value.country}:${states.find((item) => item.name === value.province)?.id}`);
 
   useEffect(() => {
     import("@tansuasici/country-state-city").then(({ CountryStateCity }) => {
@@ -20,7 +21,7 @@ export function AccountLocationFields({ value, onChange }: { value: Values; onCh
   }, []);
 
   useEffect(() => {
-    if (!value.country) { setStates([]); return; }
+    if (!value.country) return;
     import("@tansuasici/country-state-city").then(({ CountryStateCity }) => {
       setStates(CountryStateCity.getStatesByCountryCode(value.country) as State[]);
     });
@@ -28,13 +29,13 @@ export function AccountLocationFields({ value, onChange }: { value: Values; onCh
 
   useEffect(() => {
     const state = states.find((item) => item.name === value.province);
-    if (!state) { setCities([]); return; }
-    setLoadingCities(true);
+    if (!state) return;
+    let active = true;
     import("@tansuasici/country-state-city").then(({ CountryStateCity }) => CountryStateCity.getCitiesByStateId(state.id))
-      .then((result) => setCities(result as City[]))
-      .catch(() => setCities([]))
-      .finally(() => setLoadingCities(false));
-  }, [states, value.province]);
+      .then((result) => { if (active) { setCities(result as City[]); setLoadedStateKey(`${value.country}:${state.id}`); } })
+      .catch(() => { if (active) { setCities([]); setLoadedStateKey(`${value.country}:${state.id}`); } });
+    return () => { active = false; };
+  }, [states, value.country, value.province]);
 
   return <>
     <label className="field">Country
