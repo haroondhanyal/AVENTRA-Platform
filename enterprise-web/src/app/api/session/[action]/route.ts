@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 const API_URL = process.env.AVENTRA_API_URL ?? "http://127.0.0.1:8000";
 const ACCESS = "aventra_access";
 const REFRESH = "aventra_refresh";
+const REMEMBER = "aventra_remember";
 type TokenResponse = { access_token: string; refresh_token: string; expires_in: number; user: unknown };
-function options(maxAge: number) { return { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge }; }
-function clear(response: NextResponse) { response.cookies.set(ACCESS, "", options(0)); response.cookies.set(REFRESH, "", options(0)); }
+function options(maxAge?: number) { return { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", ...(maxAge === undefined ? {} : { maxAge }) }; }
+function clear(response: NextResponse) { response.cookies.set(ACCESS, "", options(0)); response.cookies.set(REFRESH, "", options(0)); response.cookies.set(REMEMBER, "", options(0)); }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;
@@ -21,7 +22,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     if (action === "logout") { const result = NextResponse.json({ ok: true }); clear(result); return result; }
     const tokens = await response.json() as TokenResponse;
     const result = NextResponse.json({ user: tokens.user });
-    result.cookies.set(ACCESS, tokens.access_token, options(tokens.expires_in)); result.cookies.set(REFRESH, tokens.refresh_token, options(7 * 24 * 60 * 60));
+    const remember = action === "refresh" ? request.cookies.get(REMEMBER)?.value === "yes" : (body as { remember_me?: boolean } | null)?.remember_me !== false;
+    const lifetime = remember ? 7 * 24 * 60 * 60 : undefined;
+    result.cookies.set(ACCESS, tokens.access_token, options(remember ? tokens.expires_in : undefined)); result.cookies.set(REFRESH, tokens.refresh_token, options(lifetime)); result.cookies.set(REMEMBER, remember ? "yes" : "no", options(lifetime));
     return result;
   } catch { return NextResponse.json({ detail: "Could not connect to AVENTRA API." }, { status: 503 }); }
 }

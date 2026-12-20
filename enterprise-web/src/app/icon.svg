@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>AVENTRA</title>
+  <defs><linearGradient id="aventra-gold" x1="20" y1="15" x2="45" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#F6D98E"/><stop offset=".48" stop-color="#D8B978"/><stop offset="1" stop-color="#A9813F"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="#101D32"/>
+  <path d="M11 47 26.5 15h11L53 47H41L37.5 39H26L22.5 47H11Zm18-16h5l-2.5-6L29 31Z" fill="url(#aventra-gold)"/>
+  <path d="M12 53h40" stroke="#167C78" stroke-width="3" stroke-linecap="round"/>
+</svg>
