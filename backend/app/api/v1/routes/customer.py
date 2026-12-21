@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from app.api.v1.routes.auth import get_authenticated_context
-from app.core.locations import COUNTRIES, LOCATIONS
+from app.core.locations import COUNTRIES, location_options
 from app.storage.json_store import JsonStore, get_store
 
 router = APIRouter()
@@ -111,8 +111,12 @@ def list_countries() -> list[dict[str, Any]]:
 
 
 @router.get("/locations")
-def list_locations(parent_id: str = Query(min_length=2, max_length=20)) -> list[dict[str, str]]:
-    return LOCATIONS.get(parent_id.upper(), [])
+def list_locations(
+    parent_id: str = Query(min_length=2, max_length=20),
+    query: str | None = Query(default=None, max_length=80),
+    limit: int = Query(default=100, ge=1, le=100),
+) -> list[dict[str, str]]:
+    return location_options(parent_id, query or "", limit)
 
 
 @router.get("/committees/{committee_id}")

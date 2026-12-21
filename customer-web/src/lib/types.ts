@@ -2,16 +2,18 @@ export type User = {
   id: string;
   email: string;
   display_name: string | null;
+  phone_number?: string | null;
   status: string;
   email_verified: boolean;
   roles: string[];
   country_code?: string | null;
   province?: string | null;
   city?: string | null;
+  avatar_style?: string;
   preferred_language?: string;
 };
 
-export type Country = { code: string; name: string; currency: string; time_zone: string; languages: string[] };
+export type Country = { code: string; name: string; flag?: string; phone_code?: string; currency: string; time_zone: string; languages: string[] };
 export type LocationOption = { id: string; name: string; type: string };
 
 export type Committee = {

@@ -5,6 +5,8 @@ import { ReactNode, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, CalendarClock, CircleHelp, Compass, CreditCard, LayoutDashboard, LogOut, Menu, Settings2, UsersRound, X } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { ProfileAvatar } from "@/components/profile-avatar";
+import { applyAppearance, readPreferences } from "@/components/appearance-preferences";
 import { currentUser } from "@/lib/api";
 import type { User } from "@/lib/types";
 
@@ -27,17 +29,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("aventra-customer-appearance");
-      if (saved) {
-        const prefs = JSON.parse(saved) as Record<string, unknown>;
-        const root = document.documentElement;
-        if (["teal", "blue", "violet"].includes(String(prefs.accent))) root.dataset.aventraAccent = String(prefs.accent);
-        if (["comfortable", "compact"].includes(String(prefs.density))) root.dataset.aventraDensity = String(prefs.density);
-        if (["standard", "large"].includes(String(prefs.text))) root.dataset.aventraText = String(prefs.text);
-        if (typeof prefs.reduceMotion === "boolean") root.dataset.aventraReduceMotion = String(prefs.reduceMotion);
-      }
-    } catch { /* Appearance preferences are optional. */ }
+    applyAppearance(readPreferences());
+    const profileUpdated = (event: Event) => setUser((event as CustomEvent<User>).detail);
+    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const updateColorScheme = () => applyAppearance(readPreferences());
+    window.addEventListener("aventra:profile-updated", profileUpdated);
+    colorScheme.addEventListener("change", updateColorScheme);
     currentUser<User>().then(async (result) => {
       if (!result) {
         const refreshed = await fetch("/api/session/refresh", { method: "POST" });
@@ -48,6 +45,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         } else router.replace("/login");
       } else setUser(result);
     }).catch(() => router.replace("/login")).finally(() => setReady(true));
+    return () => { window.removeEventListener("aventra:profile-updated", profileUpdated); colorScheme.removeEventListener("change", updateColorScheme); };
   }, [router]);
 
   async function signOut() {
@@ -57,6 +55,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }
 
   const initials = user?.display_name?.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() ?? "A";
+  const countryName = user?.country_code ? new Intl.DisplayNames([user.preferred_language ?? "en"], { type: "region" }).of(user.country_code) : "Set location";
+  const countryFlag = user?.country_code ? String.fromCodePoint(...user.country_code.toUpperCase().split("").map((letter) => 127397 + letter.charCodeAt(0))) : "🌐";
 
   return (
     <div className="dashboard-frame">
@@ -72,7 +72,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <div className="sidebar-bottom">
           <div className="support-card"><div className="support-icon"><CircleHelp size={17} /></div><strong>Need a hand?</strong><span>Our support team is here.</span><Link href="/app/support">Visit help center <span aria-hidden="true">→</span></Link></div>
           <button className="sidebar-link signout-button" onClick={signOut}><LogOut size={18} /><span>Sign out</span></button>
-          <div className="sidebar-profile"><span className="avatar">{initials}</span><span className="profile-meta"><strong>{user?.display_name || "AVENTRA member"}</strong><small>{user?.email}</small></span><span className="online-dot" /></div>
+          <div className="sidebar-profile"><ProfileAvatar style={user?.avatar_style} initials={initials} /><span className="profile-meta"><strong>{user?.display_name || "AVENTRA member"}</strong><small>{user?.email}</small></span><span className="online-dot" /></div>
         </div>
       </aside>
       {menuOpen && <button className="sidebar-scrim" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
@@ -80,7 +80,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <header className="dashboard-topbar">
           <button className="icon-button menu-trigger" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu size={21} /></button>
           <div className="breadcrumbs"><span>My space</span><span className="crumb-separator">/</span><strong>{navigation.find((item) => item.href === pathname)?.label ?? (pathname.startsWith("/committees/") ? "Committee details" : "Overview")}</strong></div>
-          <div className="topbar-actions"><span className="country-pill"><span className="country-dot" /> Pakistan</span><Link className="topbar-bell" href="/app/notifications" aria-label="Notifications"><Bell size={19} /><span /></Link><span className="avatar avatar-small">{initials}</span></div>
+          <div className="topbar-actions"><span className="country-pill"><span>{countryFlag}</span> {countryName}</span><Link className="topbar-bell" href="/app/notifications" aria-label="Notifications"><Bell size={19} /><span /></Link><ProfileAvatar style={user?.avatar_style} initials={initials} size="small" /></div>
         </header>
         <main className="dashboard-content">
           {!ready ? <div className="page-loading"><span className="loading-orb" />Loading your space…</div> : user ? children : <div className="page-loading"><span className="loading-orb" />Taking you to sign in…</div>}

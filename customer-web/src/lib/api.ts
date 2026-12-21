@@ -26,9 +26,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as
-      | { error?: { message?: string } }
+      | { error?: { message?: string }; detail?: string }
       | null;
-    throw new ApiError(body?.error?.message ?? "Something went wrong. Please try again.", response.status);
+    throw new ApiError(body?.error?.message ?? body?.detail ?? "Something went wrong. Please try again.", response.status);
   }
 
   if (response.status === 204) return undefined as T;

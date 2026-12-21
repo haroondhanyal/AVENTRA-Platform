@@ -10,7 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import get_settings
-from app.core.locations import COUNTRIES, LOCATIONS
+from app.core.locations import COUNTRIES, country_has_location, get_country
 from app.identity.passwords import hash_password, verify_password
 from app.identity.permissions import Permission, role_has_permission
 from app.storage.json_store import JsonStore, get_store
@@ -91,10 +91,27 @@ class PasswordRecoveryConfirm(BaseModel):
 
 class ProfileUpdateRequest(BaseModel):
     display_name: str = Field(min_length=2, max_length=160)
+    phone_number: str | None = None
     country_code: str = Field(min_length=2, max_length=2)
     province: str = Field(min_length=2, max_length=100)
     city: str = Field(min_length=2, max_length=100)
     preferred_language: str = Field(default="en", min_length=2, max_length=12)
+    avatar_style: Literal["initials", "sparkles", "sun", "leaf", "star", "moon", "shield", "heart", "compass", "gem", "flower", "mountain"] = "initials"
+
+    @field_validator("phone_number")
+    @classmethod
+    def normalize_profile_phone(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        phone = re.sub(r"[\s()-]", "", value)
+        if not re.fullmatch(r"\+[1-9]\d{7,14}", phone):
+            raise ValueError("Enter a phone number with country calling code, such as +923001234567")
+        return phone
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
 
 
 class UserResponse(BaseModel):
@@ -108,6 +125,7 @@ class UserResponse(BaseModel):
     country_code: str | None = None
     province: str | None = None
     city: str | None = None
+    avatar_style: str = "initials"
     preferred_language: str = "en"
     organizer_verified: bool = False
     partner_country_code: str | None = None
@@ -138,6 +156,7 @@ def public_user(user: dict[str, Any]) -> UserResponse:
         country_code=user.get("country_code"),
         province=user.get("province"),
         city=user.get("city"),
+        avatar_style=user.get("avatar_style", "initials"),
         preferred_language=user.get("preferred_language", "en"),
         organizer_verified=user.get("organizer_verified", False),
         partner_country_code=user.get("partner_country_code"),
@@ -461,24 +480,58 @@ def update_me(
     store: Annotated[JsonStore, Depends(get_store)],
 ) -> UserResponse:
     user_id = context[1]["id"]
-    if not any(country["code"] == payload.country_code.upper() for country in COUNTRIES):
+    country_code = payload.country_code.strip().upper()
+    if not any(country["code"] == country_code for country in COUNTRIES):
         raise HTTPException(status_code=422, detail="Choose a supported country")
-    provinces = LOCATIONS.get(payload.country_code.upper(), [])
-    selected_province = next((item for item in provinces if item["name"] == payload.province), None)
-    if selected_province is None:
-        raise HTTPException(status_code=422, detail="Choose a province from the available list")
-    cities = LOCATIONS.get(selected_province["id"], [])
-    if not any(item["name"] == payload.city for item in cities):
-        raise HTTPException(status_code=422, detail="Choose a city from the available list")
+    if get_country(country_code) is None or not country_has_location(country_code, payload.province, payload.city):
+        raise HTTPException(status_code=422, detail="Choose a country, region, and city from the available lists")
 
     def update_profile(data: dict[str, Any]) -> dict[str, Any] | None:
         user = next((item for item in data["users"] if item["id"] == user_id), None)
         if user is None:
             return None
-        user.update(payload.model_dump() | {"country_code": payload.country_code.upper()})
+        if payload.phone_number and any(item["id"] != user_id and item.get("phone_number") == payload.phone_number for item in data["users"]):
+            raise HTTPException(status_code=409, detail="That phone number is already linked to another account")
+        user.update(payload.model_dump(exclude_unset=True) | {"country_code": country_code})
         return user
 
     updated_user = store.update(update_profile)
     if updated_user is None:
         raise HTTPException(status_code=404, detail="Account was not found")
     return public_user(updated_user)
+
+
+@router.post("/me/password")
+def change_password(
+    payload: PasswordChangeRequest,
+    context: Annotated[tuple[dict[str, Any], dict[str, Any]], Depends(get_authenticated_context)],
+    store: Annotated[JsonStore, Depends(get_store)],
+) -> dict[str, str]:
+    user_id = context[1]["id"]
+    current_session_id = context[0]["id"]
+    user_password_hash = context[1]["password_hash"]
+    if not verify_password(payload.current_password, user_password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    if verify_password(payload.new_password, user_password_hash):
+        raise HTTPException(status_code=400, detail="Choose a new password that is different from the current one")
+    now = int(time.time())
+
+    def update_password(data: dict[str, Any]) -> None:
+        user = next((item for item in data.get("users", []) if item.get("id") == user_id), None)
+        if user is None:
+            raise HTTPException(status_code=404, detail="Account was not found")
+        user["password_hash"] = hash_password(payload.new_password)
+        for session in data.get("sessions", []):
+            if session.get("user_id") == user_id and session.get("id") != current_session_id and session.get("revoked_at") is None:
+                session["revoked_at"] = now
+        data.setdefault("notifications", []).append({
+            "id": str(uuid.uuid4()),
+            "user_id": user_id,
+            "title": "Password changed",
+            "message": "Your AVENTRA password was updated. Other active sessions were signed out.",
+            "created_at": now,
+            "read": False,
+        })
+
+    store.update(update_password)
+    return {"message": "Password changed. Other active sessions were signed out."}

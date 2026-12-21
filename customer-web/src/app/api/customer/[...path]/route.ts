@@ -24,7 +24,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const allowed =
     (method === "GET" && (SAFE_GET_ROUTES.has(apiPath) || apiPath.startsWith("committees/"))) ||
     (method === "PATCH" && (apiPath === "auth/me" || apiPath === "me/notification-preferences")) ||
-    (method === "POST" && (apiPath === "support/tickets" || /^committees\/[^/]+\/applications$/.test(apiPath)));
+    (method === "POST" && (apiPath === "support/tickets" || apiPath === "me/password" || /^committees\/[^/]+\/applications$/.test(apiPath)));
   if (!allowed) return error("This API action is not available.", 404);
 
   const accessToken = request.cookies.get("aventra_access")?.value;

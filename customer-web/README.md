@@ -23,6 +23,11 @@ Open `http://localhost:3000`. The API defaults to `http://127.0.0.1:8000`; set `
 - Account registration, sign-in and profile onboarding with location options loaded from the API.
 - Published committee discovery, detail pages and membership requests.
 - Customer dashboard, memberships, payment history, payout information, notifications, support and settings.
+- Profile settings for name, international phone number, language, worldwide country/region/city, and 12 profile icon choices. Password changes verify the current password and revoke other sessions.
+- Committee discovery with cascading country, region and searchable city filters from the same global location API.
+- Appearance preferences with 16 accent colours, system/light/dark modes, compact layout, larger text and reduced-motion controls. Preferences persist in the current browser.
+
+The location API uses an offline global dataset. See [its attribution and license](../docs/LOCATION-DATA-ATTRIBUTION.md) before redistributing the data.
 
 The central API remains the source of customer and committee data. The UI never treats a receipt upload as a confirmed payment. Payment initiation, email verification/recovery and payout schedules need their service/provider integrations.
 

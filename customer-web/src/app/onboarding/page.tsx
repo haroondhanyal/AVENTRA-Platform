@@ -15,14 +15,14 @@ export default function OnboardingPage() {
   const [countryChoice, setCountryChoice] = useState("");
   const [provinceChoice, setProvinceChoice] = useState("");
   const [cityChoice, setCityChoice] = useState("");
+  const [citySearch, setCitySearch] = useState("");
   const country = countryChoice || userQuery.data?.country_code || "PK";
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const provinces = useQuery({ queryKey: ["locations", country], queryFn: () => api<LocationOption[]>(`locations?parent_id=${country}`), enabled: Boolean(country) });
   const province = provinceChoice || provinces.data?.find((item) => item.name === userQuery.data?.province)?.id || "";
-  const cities = useQuery({ queryKey: ["locations", province], queryFn: () => api<LocationOption[]>(`locations?parent_id=${province}`), enabled: Boolean(province) });
-  const city = cityChoice || cities.data?.find((item) => item.name === userQuery.data?.city)?.id || "";
-
+  const cities = useQuery({ queryKey: ["locations", province, citySearch], queryFn: () => api<LocationOption[]>(`locations?parent_id=${encodeURIComponent(province)}&query=${encodeURIComponent(citySearch)}&limit=40`), enabled: Boolean(province) && citySearch.trim().length >= 2 });
+  const city = cityChoice || cities.data?.find((item) => item.name === citySearch)?.id || "";
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
@@ -32,7 +32,7 @@ export default function OnboardingPage() {
       await api<User>("auth/me", { method: "PATCH", body: JSON.stringify({
         display_name: String(form.get("name") ?? ""), country_code: country,
         province: provinces.data?.find((item) => item.id === province)?.name ?? "",
-        city: cities.data?.find((item) => item.id === city)?.name ?? "",
+        city: cities.data?.find((item) => item.id === city)?.name ?? citySearch,
         preferred_language: String(form.get("language") ?? "en"),
       }) });
       router.push("/app");
@@ -54,9 +54,9 @@ export default function OnboardingPage() {
     <p className="auth-subtitle">Your location helps you find relevant committees. You can update these details later.</p>
     <form className="auth-form" onSubmit={submit}>
       <label className="field-label">Full name<input name="name" defaultValue={userQuery.data.display_name ?? ""} minLength={2} maxLength={160} required /></label>
-      <label className="field-label">Country<select value={country} onChange={(event) => { setCountryChoice(event.target.value); setProvinceChoice(""); setCityChoice(""); }} required>{(countries.data ?? []).map((item) => <option value={item.code} key={item.code}>{item.name}</option>)}</select></label>
-      <label className="field-label">Province / region<select value={province} onChange={(event) => { setProvinceChoice(event.target.value); setCityChoice(""); }} required><option value="">Choose a province</option>{(provinces.data ?? []).map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
-      <label className="field-label">City<select value={city} onChange={(event) => setCityChoice(event.target.value)} required disabled={!province}><option value="">Choose a city</option>{(cities.data ?? []).map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+      <label className="field-label">Country<select value={country} onChange={(event) => { setCountryChoice(event.target.value); setProvinceChoice(""); setCityChoice(""); setCitySearch(""); }} required>{(countries.data ?? []).map((item) => <option value={item.code} key={item.code}>{item.flag ?? "🌐"} {item.name}</option>)}</select></label>
+      <label className="field-label">Province / region<select value={province} onChange={(event) => { setProvinceChoice(event.target.value); setCityChoice(""); setCitySearch(""); }} required><option value="">Choose a province / region</option>{(provinces.data ?? []).map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+      <div className="field-label location-search-field"><label htmlFor="onboarding-city">City</label><span className="location-search-input"><MapPin size={16} /><input id="onboarding-city" value={citySearch} onChange={(event) => { setCitySearch(event.target.value); setCityChoice(""); }} placeholder={province ? "Type at least 2 letters" : "Choose a region first"} autoComplete="off" disabled={!province} required /></span>{citySearch !== (cities.data?.find((item) => item.id === city)?.name ?? "") && citySearch.length >= 2 && <div className="location-suggestions">{cities.isLoading ? <span>Searching cities…</span> : cities.data?.length ? cities.data.map((item) => <button key={item.id} type="button" onClick={() => { setCityChoice(item.id); setCitySearch(item.name); }}>{item.name}<span>Choose</span></button>) : <span>No city matches that search.</span>}</div>}{city && <span className="location-selection">Selected: {citySearch}</span>}</div>
       <label className="field-label">Preferred language<select name="language" defaultValue={userQuery.data.preferred_language ?? "en"}><option value="en">English</option><option value="ur">Urdu</option></select></label>
       {error && <p className="form-error" role="alert">{error}</p>}
       {countries.isError && <p className="form-error" role="alert">Location options could not be loaded from AVENTRA API.</p>}
