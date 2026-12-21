@@ -992,6 +992,8 @@ html[data-aventra-effective-mode="dark"] .location-search-input,
 html[data-aventra-effective-mode="dark"] .input-wrap { border-color: #344357; background-color: #0e1824; color: #e6ebf2; }
 html[data-aventra-effective-mode="dark"] .location-search-input input,
 html[data-aventra-effective-mode="dark"] .input-wrap input { color: #e6ebf2; }
+html[data-aventra-effective-mode="dark"] .field-label,
+html[data-aventra-effective-mode="dark"] .profile-edit-form .field-label > label { color: #c3ceda; }
 html[data-aventra-effective-mode="dark"] .readonly-field,
 html[data-aventra-effective-mode="dark"] .settings-info-row > span { border-color: #2c3a4c; background-color: #101a28; color: #dce5ee; }
 html[data-aventra-effective-mode="dark"] .segmented-options button[aria-pressed="true"],
