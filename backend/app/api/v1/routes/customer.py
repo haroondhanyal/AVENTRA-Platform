@@ -43,6 +43,7 @@ def list_committees(
     store: Annotated[JsonStore, Depends(get_store)],
     query: str | None = Query(default=None, max_length=100),
     location: str | None = Query(default=None, max_length=100),
+    region: str | None = Query(default=None, max_length=100),
     country_code: str | None = Query(default=None, min_length=2, max_length=2),
     frequency: str | None = Query(default=None, max_length=40),
     min_amount: Annotated[Decimal | None, Query(ge=0)] = None,
@@ -58,6 +59,9 @@ def list_committees(
     if country_code:
         selected_country = country_code.strip().upper()
         committees = [item for item in committees if item.get("country_code", "PK").upper() == selected_country]
+    if region:
+        normalized_region = region.strip().casefold()
+        committees = [item for item in committees if str(item.get("region") or "").strip().casefold() == normalized_region]
     if query:
         normalized = query.strip().casefold()
         committees = [
