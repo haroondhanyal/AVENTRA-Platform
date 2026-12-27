@@ -61,9 +61,37 @@ Local demo content covers published, pending-review and draft listings across se
 
 ## Responsive UI previews
 
-![Admin operations overview](../docs/assets/screenshots/enterprise-admin-desktop.png)
+| Admin overview | Review queue |
+| --- | --- |
+| ![Admin operations overview with populated counts and module links](../docs/assets/screenshots/enterprise-admin-overview-desktop.png) | ![Committee review queue with seeded submissions and review actions](../docs/assets/screenshots/enterprise-review-desktop.png) |
 
-![Accounts and roles on a phone-sized viewport](../docs/assets/screenshots/enterprise-accounts-mobile.png)
+| Accounts on phone | Organizer committee details |
+| --- | --- |
+| ![Account search and role actions at a phone-sized viewport](../docs/assets/screenshots/enterprise-accounts-mobile.png) | ![Populated committee edit screen showing schedule and location fields](../docs/assets/screenshots/enterprise-committee-detail-desktop.png) |
+
+The complete captured route set is linked here. Mobile previews are included for the main navigation and data-heavy screens; each screenshot was captured from the local demo account at the listed viewport width.
+
+| Audience | Screen | Desktop preview | Phone preview |
+| --- | --- | --- | --- |
+| Access | Sign in | [1440px](../docs/assets/screenshots/enterprise-login-desktop.png) | — |
+| Access | Organizer sign-up | [1440px](../docs/assets/screenshots/enterprise-signup-desktop.png) | — |
+| Access | Password recovery | [1440px](../docs/assets/screenshots/enterprise-recovery-desktop.png) | — |
+| Admin | Operations overview | [1440px](../docs/assets/screenshots/enterprise-admin-overview-desktop.png) | [390px](../docs/assets/screenshots/enterprise-admin-overview-mobile.png) |
+| Admin | Committee review | [1440px](../docs/assets/screenshots/enterprise-review-desktop.png) | — |
+| Admin | Accounts and roles | [1440px](../docs/assets/screenshots/enterprise-accounts-desktop.png) | [390px](../docs/assets/screenshots/enterprise-accounts-mobile.png) |
+| Admin | Partner accounts | [1440px](../docs/assets/screenshots/enterprise-partners-desktop.png) | [390px](../docs/assets/screenshots/enterprise-partners-mobile.png) |
+| Admin | Support cases | [1440px](../docs/assets/screenshots/enterprise-support-desktop.png) | — |
+| Admin | Finance records | [1440px](../docs/assets/screenshots/enterprise-finance-desktop.png) | [390px](../docs/assets/screenshots/enterprise-finance-mobile.png) |
+| Admin | Audit history | [1440px](../docs/assets/screenshots/enterprise-audit-desktop.png) | — |
+| Admin | Settings | [1440px](../docs/assets/screenshots/enterprise-admin-settings-desktop.png) | — |
+| Admin | Partner preview | [1440px](../docs/assets/screenshots/enterprise-partner-preview-desktop.png) | [390px](../docs/assets/screenshots/enterprise-partner-preview-mobile.png) |
+| Partner | Scoped regional view | [1440px](../docs/assets/screenshots/enterprise-partner-scope-desktop.png) | [390px](../docs/assets/screenshots/enterprise-partner-scope-mobile.png) |
+| Organizer | Overview | [1440px](../docs/assets/screenshots/enterprise-organizer-overview-desktop.png) | [390px](../docs/assets/screenshots/enterprise-organizer-overview-mobile.png) |
+| Organizer | Committee list | [1440px](../docs/assets/screenshots/enterprise-organizer-committees-desktop.png) | [390px](../docs/assets/screenshots/enterprise-organizer-committees-mobile.png) |
+| Organizer | Create committee | [1440px](../docs/assets/screenshots/enterprise-committee-create-desktop.png) | — |
+| Organizer | Committee detail | [1440px](../docs/assets/screenshots/enterprise-committee-detail-desktop.png) | [390px](../docs/assets/screenshots/enterprise-committee-detail-mobile.png) |
+| Organizer | Member requests | [1440px](../docs/assets/screenshots/enterprise-applications-desktop.png) | [390px](../docs/assets/screenshots/enterprise-applications-mobile.png) |
+| Organizer | Profile and settings | [1440px](../docs/assets/screenshots/enterprise-organizer-settings-desktop.png) | — |
 
 ## Project structure
 
