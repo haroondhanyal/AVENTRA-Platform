@@ -17,6 +17,14 @@ npm run dev
 
 Open `http://localhost:3000`. The API defaults to `http://127.0.0.1:8000`; set `AVENTRA_API_URL` in `.env.local` if it runs elsewhere.
 
+## Current UI
+
+![AVENTRA customer home and discovery experience on desktop](../docs/assets/screenshots/customer-home-desktop.png)
+
+![Committee discovery at a phone-sized viewport](../docs/assets/screenshots/customer-discovery-mobile.png)
+
+![Customer profile and appearance settings at a phone-sized viewport](../docs/assets/screenshots/customer-profile-mobile.png)
+
 ## Included screens
 
 - Public home, help, safety, pricing, about, contact, organizer information and policy pages.

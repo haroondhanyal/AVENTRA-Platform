@@ -41,6 +41,22 @@ Each application has a separate screen and route tree. The customer web, mobile 
 
 See the full [app and module screen map](docs/PORTAL-SCREEN-MAP.md) for every route.
 
+## Updated app screenshots
+
+These screenshots were captured from the local apps and API on December 27, 2026. The mobile-sized web images show responsive browser layouts; the native React Native app remains a separate Android/iOS project.
+
+| Customer web | Committee discovery on mobile |
+| --- | --- |
+| ![AVENTRA customer home page on desktop](docs/assets/screenshots/customer-home-desktop.png) | ![AVENTRA committee discovery on a phone-sized viewport](docs/assets/screenshots/customer-discovery-mobile.png) |
+
+| Customer profile settings | Admin operations overview |
+| --- | --- |
+| ![Customer profile settings on a phone-sized viewport](docs/assets/screenshots/customer-profile-mobile.png) | ![AVENTRA admin operations overview on desktop](docs/assets/screenshots/enterprise-admin-desktop.png) |
+
+| Enterprise account management | Shared API documentation |
+| --- | --- |
+| ![Enterprise account management on a phone-sized viewport](docs/assets/screenshots/enterprise-accounts-mobile.png) | ![AVENTRA API Swagger documentation](docs/assets/screenshots/api-docs-desktop.png) |
+
 ## Branch map
 
 All components live in one repository. `main` is the integration baseline; each app or service has a dedicated development branch. Clone the branch you are working on, then open only its owner folder for normal feature work. The other folders remain available for shared API contracts, local integration and review.

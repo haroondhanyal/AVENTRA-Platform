@@ -17,6 +17,12 @@ npm run dev
 
 Open `http://localhost:3001`. The development and production start scripts use port 3001 so this app can run beside customer web on port 3000. If the API runs elsewhere, set `AVENTRA_API_URL` in `.env.local`.
 
+## Current UI
+
+![AVENTRA admin operations overview](../docs/assets/screenshots/enterprise-admin-desktop.png)
+
+![Account management at a phone-sized viewport](../docs/assets/screenshots/enterprise-accounts-mobile.png)
+
 ## Available workspaces
 
 - **Organizer:** `/workspace` — manage own drafts, committee requests and profile.

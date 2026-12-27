@@ -26,6 +26,10 @@ Press `a` for an Android emulator or `i` for an iOS simulator. Set `EXPO_PUBLIC_
 - Support, profile and language settings.
 - Network errors and empty/loading states in each data flow.
 
+## UI screenshots
+
+The browser-sized customer and enterprise portal screenshots are in the [repository screenshot gallery](../README.md#updated-app-screenshots). They show responsive web pages, not the native React Native app. Capture native screenshots from the Android emulator or iOS Simulator after starting Expo with `npm start`; no mobile simulator/device was attached during this UI review.
+
 The app's Expo Router scheme is `aventra://`; route links can open app screens when the app is installed. Push registration and delivery need an approved push provider and are not enabled yet.
 
 When offline, the app may show up to 20 recently viewed public committee searches/details saved on the device for up to seven days. Cached views are labeled as possibly out of date. Membership, support and financial writes require an active connection and are never queued for later replay.

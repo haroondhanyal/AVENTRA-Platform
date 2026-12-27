@@ -23,6 +23,10 @@ In VS Code, choose **Python: Select Interpreter** and select `backend/.venv`.
 
 The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Liveness is `GET /api/v1/health/live`; readiness is `GET /api/v1/health/ready`. The JSON store is created at `data/aventra.json` on its first write or readiness request.
 
+## API reference screenshot
+
+![Interactive AVENTRA API documentation](../docs/assets/screenshots/api-docs-desktop.png)
+
 To add detailed sample records for customer, organizer, partner and admin workflows, run this in another backend terminal:
 
 ```bash
