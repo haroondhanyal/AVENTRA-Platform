@@ -1,8 +1,11 @@
 import uuid
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_router
@@ -14,7 +17,48 @@ app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description="Central versioned API for AVENTRA applications.",
+    docs_url=None,
 )
+
+app.mount(
+    "/api-assets",
+    StaticFiles(directory=Path(__file__).parent / "static"),
+    name="api-assets",
+)
+
+
+@app.get("/docs", include_in_schema=False, response_class=HTMLResponse)
+def branded_swagger_docs() -> HTMLResponse:
+    page = get_swagger_ui_html(
+        openapi_url=app.openapi_url or "/openapi.json",
+        title="AVENTRA API · Interactive documentation",
+        swagger_favicon_url="/api-assets/aventra-mark.svg",
+    )
+    html = page.body.decode("utf-8")
+    html = html.replace(
+        '<div id="swagger-ui"></div>',
+        '<header class="aventra-docs-header">'
+        '<img src="/api-assets/aventra-mark.svg" alt="AVENTRA logo">'
+        '<span><strong>AVENTRA</strong><small>Central API · Interactive documentation</small></span>'
+        '<b>OPENAPI 3</b>'
+        '</header><div id="swagger-ui"></div>',
+    )
+    html = html.replace(
+        "</head>",
+        "<style>"
+        "body{background:#f4f5f2!important}"
+        ".aventra-docs-header{position:sticky;top:0;z-index:20;display:flex;min-height:76px;align-items:center;gap:13px;padding:10px max(22px,calc((100vw - 1280px)/2));border-bottom:3px solid #167c78;background:#101d32;color:#fff;font-family:Inter,Arial,sans-serif;box-shadow:0 7px 24px rgba(16,29,50,.12)}"
+        ".aventra-docs-header img{width:46px;height:46px;flex:0 0 auto}"
+        ".aventra-docs-header span{display:grid;gap:4px}"
+        ".aventra-docs-header strong{font-size:15px;letter-spacing:.2em}"
+        ".aventra-docs-header small{color:#c2cbd5;font-size:11px}"
+        ".aventra-docs-header b{margin-left:auto;padding:7px 10px;border:1px solid rgba(216,185,120,.4);border-radius:20px;color:#e5ca89;font-size:9px;letter-spacing:.1em}"
+        ".swagger-ui{max-width:1280px;margin:0 auto;padding:18px 22px 48px}"
+        ".swagger-ui .topbar{display:none}"
+        "@media(max-width:520px){.aventra-docs-header{min-height:66px;padding:9px 15px}.aventra-docs-header img{width:40px;height:40px}.aventra-docs-header small{font-size:9px}.swagger-ui{padding:12px 10px 32px}}"
+        "</style></head>",
+    )
+    return HTMLResponse(html, status_code=page.status_code)
 
 
 @app.middleware("http")

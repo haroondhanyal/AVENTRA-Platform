@@ -21,7 +21,7 @@ In Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and copy the e
 
 In VS Code, choose **Python: Select Interpreter** and select `backend/.venv`.
 
-The API is at `http://localhost:8000`; interactive API docs are at `/docs`. Liveness is `GET /api/v1/health/live`; readiness is `GET /api/v1/health/ready`. The JSON store is created at `data/aventra.json` on its first write or readiness request.
+The API is at `http://localhost:8000`; the branded, interactive Swagger UI is at `/docs`, ReDoc is at `/redoc`, and the OpenAPI schema is at `/openapi.json`. Liveness is `GET /api/v1/health/live`; readiness is `GET /api/v1/health/ready`. The JSON store is created at `data/aventra.json` on its first write or readiness request.
 
 ## API reference screenshot
 
