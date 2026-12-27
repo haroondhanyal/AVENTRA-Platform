@@ -10,7 +10,7 @@
   <img alt="React Native and Expo" src="https://img.shields.io/badge/Mobile-React_Native_%7C_Expo-4630EB?logo=expo&logoColor=white" />
 </p>
 
-<p align="center"><a href="#product-overview">Overview</a> · <a href="#applications-and-screens">Screens</a> · <a href="#branch-map">Branches</a> · <a href="#run-locally">Run locally</a> · <a href="docs/API-CONTRACTS.md">API</a></p>
+<p align="center"><a href="#product-overview">Overview</a> · <a href="#applications-and-screens">Screens</a> · <a href="#branch-map">Branches</a> · <a href="#project-structure">Project structure</a> · <a href="#run-locally">Run locally</a> · <a href="docs/API-CONTRACTS.md">API</a></p>
 
 AVENTRA brings community savings committees into one connected network. Customers search published committees by country and city, compare their schedules and terms, request membership and track decisions. Organizers choose where a committee is hosted, submit it for review and manage incoming requests. Authorized staff review listings and operate dedicated workspaces.
 
@@ -70,6 +70,41 @@ All components live in one repository. `main` is the integration baseline; each 
 | `enterprise-portal` | Organizer, admin and regional partner screens | `enterprise-web/` |
 
 The web portals and mobile app remain separate branches because their screens and release flows are different. API changes belong on `backend`; update each client branch when it consumes a changed API contract. Keep commits scoped to the branch and integrate reviewed compatible work into `main` with a pull request. Full details, including safe branch sync commands, are in the [branch workflow](docs/BRANCHING-STRATEGY.md).
+
+## Project structure
+
+```text
+AVENTRA-Platform/
+├── backend/                         # Shared FastAPI API and local JSON store
+│   ├── app/
+│   │   ├── api/v1/routes/           # Auth, customer, organizer, admin and health APIs
+│   │   ├── core/                    # Settings, health and global location data
+│   │   ├── identity/                # Passwords and role/scope permissions
+│   │   ├── storage/                 # Local JSON persistence
+│   │   ├── static/                  # Swagger brand assets
+│   │   ├── seed_local_accounts.py   # 150 local demo users
+│   │   └── seed_demo.py             # Cross-portal example workflows
+│   ├── migrations/                  # Database migration foundation
+│   └── README.md
+├── customer-web/
+│   └── src/
+│       ├── app/                     # Public and signed-in customer screens
+│       ├── components/              # Reusable customer UI
+│       └── lib/                     # API client, types and helpers
+├── enterprise-web/
+│   └── src/
+│       ├── app/                     # Auth, organizer, admin and partner routes
+│       ├── components/              # Forms, account tools and portal shells
+│       └── lib/                     # API client and shared enterprise types
+├── mobile/
+│   ├── app/                         # Expo Router native screens
+│   └── src/                         # API, auth, components, theme and types
+├── docs/                            # API, architecture, screen maps and screenshots
+├── .github/workflows/               # Backend and app CI
+└── README.md
+```
+
+Every web screen lives in its own Next.js route under `src/app`. The API seed commands add local example records so lists and dashboards can be reviewed with meaningful content instead of empty placeholders. The local JSON store is ignored by Git.
 
 ```bash
 git clone --branch customer-portal https://github.com/haroondhanyal/AVENTRA-Platform.git

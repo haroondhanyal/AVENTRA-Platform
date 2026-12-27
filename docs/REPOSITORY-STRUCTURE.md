@@ -1,34 +1,65 @@
 # Repository Structure
 
-This tree reflects the current repository. Each top-level app folder has its own owner branch: `backend`, `customer-portal`, `mobile` and `enterprise-portal`. The `main` branch is the integration baseline. Open the folder matching the branch you are changing.
+This tree follows the current tracked source files. Generated folders such as `.next/`, `node_modules/`, Python virtual environments and the local JSON store are intentionally omitted.
 
 ```text
-aventra-platform/
+AVENTRA-Platform/
+├── .github/workflows/               # Backend and app CI workflows
 ├── backend/
 │   ├── app/
-│   │   ├── api/v1/routes/ (auth, customer, organizer, admin, partner)
-│   │   ├── core/ identity/ security/ storage/
-│   │   └── users/ organizations/ locations/
-│   ├── data/ (local JSON store; ignored from Git)
-│   ├── migrations/
+│   │   ├── api/v1/routes/            # Auth, customer, organizer, admin, health
+│   │   ├── core/                     # Settings, health, locations
+│   │   ├── identity/                 # Password hashing and permission checks
+│   │   ├── storage/                  # Local JSON store
+│   │   ├── static/                   # AVENTRA API documentation brand mark
+│   │   ├── seed_demo.py              # Detailed local workflow examples
+│   │   └── seed_local_accounts.py    # 150 local sample accounts
+│   ├── migrations/                   # Schema migration foundation
+│   ├── requirements*.txt
 │   └── README.md
 ├── customer-web/
-│   ├── src/app/ (Next.js routes; one page per screen)
-│   ├── src/components/ (shared UI)
-│   ├── src/lib/ (API client, config, types)
-│   ├── public/
-│   └── README.md
-├── mobile/
-│   ├── app/ (Expo Router routes; one screen per file)
-│   ├── src/ (API, auth, shared UI, types, theme)
+│   ├── src/app/                      # Public and signed-in customer routes
+│   ├── src/components/               # Customer UI components
+│   ├── src/lib/                      # API, session, types and helpers
 │   └── README.md
 ├── enterprise-web/
-│   ├── src/app/ (organizer, admin and partner routes)
-│   ├── src/components/ (portal UI)
-│   ├── src/lib/ (API client, config and types)
+│   ├── src/app/api/                  # Session, recovery and API proxy routes
+│   ├── src/app/ops/                  # Admin overview and separate modules
+│   ├── src/app/partner/              # Region-scoped partner view
+│   ├── src/app/workspace/            # Organizer screens
+│   ├── src/components/               # Portal shells, forms and account tools
+│   ├── src/lib/                      # API client and TypeScript types
 │   └── README.md
-├── docs/ (architecture, contracts, screen inventories, standards)
+├── mobile/
+│   ├── app/                          # Expo Router auth, tabs and detail screens
+│   ├── src/                          # API, auth, UI, theme and models
+│   └── README.md
+├── docs/                             # Architecture, API, screen maps and UX notes
+│   └── assets/screenshots/           # Committed UI previews
 └── README.md
 ```
 
-All frontend apps call the central backend. Keep each screen's page/component and local validation close to its feature; share only stable, genuinely common components. Backend module boundaries are domains within one deployable modular monolith. `.env`, dependencies, build output and local account data are not source files and should not be committed.
+## Enterprise routes
+
+```text
+/login  /signup  /forgot-password
+/workspace
+├── /committees
+├── /committees/new
+├── /committees/[id]
+├── /applications
+└── /settings
+/ops
+├── /review
+├── /users
+├── /partners
+├── /support
+├── /finance
+├── /audit
+└── /settings
+/partner
+```
+
+Each page has a separate Next.js route and its own screen component. Organizer, admin and partner screens use shared visual primitives and the central `/api/v1` API. See the [enterprise portal guide](../enterprise-web/README.md) for the screen-by-screen data and actions.
+
+Each top-level app has an owner branch: `backend`, `customer-portal`, `enterprise-portal` or `mobile`. `main` is the integration baseline.

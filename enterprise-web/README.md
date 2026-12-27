@@ -1,12 +1,18 @@
 # AVENTRA Enterprise Portal
 
-Work on the enterprise portal in the `enterprise-portal` branch. It is separate from the customer web app and mobile app, but it uses the same backend API.
-
-Separate Next.js portal for organizers, internal admin and regional partners. It uses the central FastAPI API; browser sessions use HttpOnly cookies and API role/scope checks are enforced by the backend.
+The enterprise portal is a standalone Next.js app for organizers, internal administrators and regional partners. It runs beside the customer web app and calls the shared FastAPI service. Browser sessions use HttpOnly cookies; role and partner-region access is checked by the backend.
 
 ## Run locally
 
-Start the API using [backend setup](../backend/README.md), then:
+Start the API from the `backend/` folder so its local JSON store resolves correctly. Then start this portal:
+
+```bash
+cd backend
+source .venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+In another terminal:
 
 ```bash
 cd enterprise-web
@@ -15,26 +21,77 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3001`. The development and production start scripts use port 3001 so this app can run beside customer web on port 3000. If the API runs elsewhere, set `AVENTRA_API_URL` in `.env.local`.
+Use Node.js 22.13 or newer. Open `http://localhost:3001`. Set `AVENTRA_API_URL` in `.env.local` if the API is on another address.
 
-## Current UI
+For populated local screens, seed the demo store from the backend terminal:
 
-![AVENTRA admin operations overview](../docs/assets/screenshots/enterprise-admin-desktop.png)
+```bash
+python -m app.seed_local_accounts
+python -m app.seed_demo
+```
 
-![Account management at a phone-sized viewport](../docs/assets/screenshots/enterprise-accounts-mobile.png)
+These commands prepare 150 sample accounts and example committees, member requests, support cases, financial records and audit events. They only run in local/development mode. Sample amounts and activity are not real financial transactions.
 
-## Available workspaces
+## Screen map and content
 
-- **Organizer:** `/workspace` — manage own drafts, committee requests and profile.
-- **Admin overview:** `/ops` — module overview and operational counts.
-- **Committee review:** `/ops/review` — approve, return or reject one submitted listing at a time.
-- **Account access:** `/ops/users` — search accounts, suspend/restore, assign local customer/organizer/admin/region-scoped partner role.
-- **Regional partners:** `/ops/partners` — separately manage partner accounts and their assigned scope.
-- **Support:** `/ops/support` — manage case status and private staff notes.
-- **Finance:** `/ops/finance` — read-only payment summary, records and CSV export.
-- **Audit:** `/ops/audit` — recorded admin actions.
-- **Regional partner:** `/partner` — partners see only their assigned scope; admins choose an active partner account to preview its assigned scope.
+Every module has its own page. The portal keeps auth, organizer, admin and partner navigation separate while reading shared records from the API.
 
-Create an organizer account from `/signup`, then sign in at `/login`. Admin and partner roles can only be assigned to existing users from a local/development backend process; see [the backend setup guide](../backend/README.md). Committee setup stores contribution due day and collection cutoff separately from payout order. Customers only see published committees. Live collection/payouts, KYC, staff invitations and broad BI need approved providers and additional product scope.
+| Audience | Screen | Route | Screen content and workflow |
+| --- | --- | --- | --- |
+| Access | Sign in | `/login` | Email/phone and password, remember-device option, password visibility, organizer/admin/partner role redirect |
+| Access | Organizer sign-up | `/signup` | Name, email, country-aware phone, password rules and terms acceptance |
+| Access | Password recovery | `/forgot-password` | Request a local reset code, confirm the code and set a new password |
+| Organizer | Overview | `/workspace` | Committee totals, review follow-up, member-request totals, recent listings, requests and activity |
+| Organizer | Committee list | `/workspace/committees` | Searchable status tabs, schedule, amount, location, seats and review state |
+| Organizer | Create committee | `/workspace/committees/new` | Listing details, global country/region/city, contribution calendar, duration, capacity, payout order and terms |
+| Organizer | Committee detail/edit | `/workspace/committees/[id]` | Saved listing information, review status and editable draft fields |
+| Organizer | Member requests | `/workspace/applications` | Applicant and committee details, request message, date, status filters and accept/decline actions |
+| Organizer | Profile and settings | `/workspace/settings` | Contact name, organization, phone, verification state and available workspace tools |
+| Admin | Operations overview | `/ops` | Account totals, review queue, support load, audit activity and links to each operations module |
+| Admin | Committee review | `/ops/review` | Submitted listing location, schedule, contribution, organizer, description and terms; approve, request changes or reject with a note |
+| Admin | Accounts and roles | `/ops/users` | Account search, role icons, country/region profile, edit, suspend/restore, role updates and access removal |
+| Admin | Partner accounts | `/ops/partners` | Dedicated partner account search and updates, active state and assigned country/region scope |
+| Admin | Support cases | `/ops/support` | Customer issue, category, created time, private staff notes and open/in-review/resolved workflow |
+| Admin | Finance records | `/ops/finance` | Recorded payment summary, successful/pending/failed states, references and CSV export; read-only |
+| Admin | Audit history | `/ops/audit` | Recorded staff action, actor, target, timestamp and action details |
+| Admin | Settings | `/ops/settings` | Admin appearance controls, security guidance and shortcuts to operations modules |
+| Partner/admin | Regional overview | `/partner` | Assigned region counts for customers, committees, review queue and membership requests; admin can preview a selected partner scope |
 
-Admin account search, role/profile updates, access status, partner scopes and the read-only regional overview are separate admin screens. The location editor uses country flags and country-specific administrative-area and city lists; source attribution is in [`docs/LOCATION-DATA-ATTRIBUTION.md`](../docs/LOCATION-DATA-ATTRIBUTION.md). Run `npm run build` for the production webpack build and TypeScript check; use `npm run lint` for ESLint. Do not commit `.env.local`, `node_modules/`, or `.next/`.
+Local demo content covers published, pending-review and draft listings across several countries, plus accepted/pending/rejected applications, open and in-review support cases, payment outcomes, payouts, ledger rows and audit events. Screens show loading, error and intentional empty states when a particular account or filter has no matching record.
+
+## Responsive UI previews
+
+![Admin operations overview](../docs/assets/screenshots/enterprise-admin-desktop.png)
+
+![Accounts and roles on a phone-sized viewport](../docs/assets/screenshots/enterprise-accounts-mobile.png)
+
+## Project structure
+
+```text
+enterprise-web/
+├── public/aventra-mark.svg
+├── src/
+│   ├── app/
+│   │   ├── api/                     # Cookie sessions and server-side API proxies
+│   │   ├── ops/                     # Admin overview and one route per module
+│   │   ├── partner/                 # Region-scoped partner workspace
+│   │   ├── workspace/               # Organizer dashboard, listings and requests
+│   │   ├── login/ signup/           # Account access screens
+│   │   ├── forgot-password/         # Recovery screen
+│   │   ├── globals.css              # Shared enterprise design system
+│   │   └── portal-modules.css       # Admin module and account layouts
+│   ├── components/                  # Portal shells, forms, account and appearance UI
+│   └── lib/                         # API client and TypeScript models
+├── .env.example
+├── package.json
+└── README.md
+```
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+```
+
+Do not commit `.env.local`, `node_modules/`, `.next/` or the backend's local JSON store.
