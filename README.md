@@ -57,6 +57,32 @@ These screenshots were captured from the local apps and API on December 27, 2026
 | --- | --- |
 | ![Enterprise account management on a phone-sized viewport](docs/assets/screenshots/enterprise-accounts-mobile.png) | ![AVENTRA API Swagger documentation](docs/assets/screenshots/api-docs-desktop.png) |
 
+### Enterprise portal: every screen preview
+
+All current enterprise screenshots are included below. Desktop captures use a 1440px viewport; phone captures use 390px.
+
+| Portal | Screen | Desktop screenshot | Phone screenshot |
+| --- | --- | --- | --- |
+| Access | Sign in | [Open](docs/assets/screenshots/enterprise-login-desktop.png) | — |
+| Access | Sign up | [Open](docs/assets/screenshots/enterprise-signup-desktop.png) | — |
+| Access | Password recovery | [Open](docs/assets/screenshots/enterprise-recovery-desktop.png) | — |
+| Admin | Overview | [Open](docs/assets/screenshots/enterprise-admin-overview-desktop.png) | [Open](docs/assets/screenshots/enterprise-admin-overview-mobile.png) |
+| Admin | Committee review | [Open](docs/assets/screenshots/enterprise-review-desktop.png) | — |
+| Admin | Accounts and roles | [Open](docs/assets/screenshots/enterprise-accounts-desktop.png) | [Open](docs/assets/screenshots/enterprise-accounts-mobile.png) |
+| Admin | Partner accounts | [Open](docs/assets/screenshots/enterprise-partners-desktop.png) | [Open](docs/assets/screenshots/enterprise-partners-mobile.png) |
+| Admin | Support cases | [Open](docs/assets/screenshots/enterprise-support-desktop.png) | — |
+| Admin | Finance records | [Open](docs/assets/screenshots/enterprise-finance-desktop.png) | [Open](docs/assets/screenshots/enterprise-finance-mobile.png) |
+| Admin | Audit history | [Open](docs/assets/screenshots/enterprise-audit-desktop.png) | — |
+| Admin | Settings | [Open](docs/assets/screenshots/enterprise-admin-settings-desktop.png) | — |
+| Admin | Partner preview | [Open](docs/assets/screenshots/enterprise-partner-preview-desktop.png) | [Open](docs/assets/screenshots/enterprise-partner-preview-mobile.png) |
+| Partner | Regional view | [Open](docs/assets/screenshots/enterprise-partner-scope-desktop.png) | [Open](docs/assets/screenshots/enterprise-partner-scope-mobile.png) |
+| Organizer | Overview | [Open](docs/assets/screenshots/enterprise-organizer-overview-desktop.png) | [Open](docs/assets/screenshots/enterprise-organizer-overview-mobile.png) |
+| Organizer | Committee list | [Open](docs/assets/screenshots/enterprise-organizer-committees-desktop.png) | [Open](docs/assets/screenshots/enterprise-organizer-committees-mobile.png) |
+| Organizer | Create committee | [Open](docs/assets/screenshots/enterprise-committee-create-desktop.png) | — |
+| Organizer | Committee details | [Open](docs/assets/screenshots/enterprise-committee-detail-desktop.png) | [Open](docs/assets/screenshots/enterprise-committee-detail-mobile.png) |
+| Organizer | Member requests | [Open](docs/assets/screenshots/enterprise-applications-desktop.png) | [Open](docs/assets/screenshots/enterprise-applications-mobile.png) |
+| Organizer | Profile and settings | [Open](docs/assets/screenshots/enterprise-organizer-settings-desktop.png) | — |
+
 ## Branch map
 
 All components live in one repository. `main` is the integration baseline; each app or service has a dedicated development branch. Clone the branch you are working on, then open only its owner folder for normal feature work. The other folders remain available for shared API contracts, local integration and review.
